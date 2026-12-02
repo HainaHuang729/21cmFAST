@@ -6,6 +6,7 @@ import ctypes
 import json
 import os
 import resource
+import subprocess
 import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
@@ -85,6 +86,21 @@ def _stats_dict() -> dict[str, int]:
         "registry_misses": int(st.registry_misses),
         "registry_invalidations": int(st.registry_invalidations),
     }
+
+
+def _code_sha() -> str:
+    env_sha = os.environ.get("P21_CODE_SHA", "").strip()
+    if env_sha:
+        return env_sha
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"],
+            cwd=Path(__file__).resolve().parents[1],
+            text=True,
+            stderr=subprocess.DEVNULL,
+        ).strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
 
 
 def main() -> None:
@@ -198,6 +214,7 @@ def main() -> None:
     used_pool_vals = [h["pool_used_current_bytes"] for h in history]
     payload = {
         "generated_at": datetime.now(UTC).isoformat(),
+        "code_sha": _code_sha(),
         "n_iters": n_iters,
         "baseline_after_cleanup": baseline_mem,
         "baseline_rss_kb": int(baseline_rss_kb),

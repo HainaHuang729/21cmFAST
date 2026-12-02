@@ -24,6 +24,18 @@ SAMPLER_CU = REPO_ROOT / "src" / "py21cmfast" / "src" / "cuda" / "cuda_sampler.c
 HARNESS_CU = REPO_ROOT / "devel" / "validate_philox_rng.cu"
 
 
+def _code_sha() -> str:
+    env_sha = os.environ.get("P21_CODE_SHA", "").strip()
+    if env_sha:
+        return env_sha
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
 # ==================== Pure-Python Random123 Philox4x32-10 Reference ====================
 
 PHILOX_M0 = 0xD2511F53
@@ -588,6 +600,7 @@ def main() -> None:
     )
     payload = {
         "generated_at": datetime.now(UTC).isoformat(),
+        "code_sha": _code_sha(),
         "target": "P21PhiloxRng in src/py21cmfast/src/cuda/cuda_sampler.cu",
         "extracted_struct_sha256": sha,
         "note_on_cuda_rng_cu": "src/py21cmfast/src/cuda/cuda_rng.cu implements GSL IC PRNGs (mt19937, gfsr4, cmrg, mrg, taus2), NOT Philox.",

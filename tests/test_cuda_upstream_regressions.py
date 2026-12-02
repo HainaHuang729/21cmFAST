@@ -80,6 +80,7 @@ def test_ported_v42_minimize_memory_on_global_evolution(source_model: str) -> No
     np.testing.assert_allclose(
         ge.quantities["brightness_temp"],
         ge_minmem.quantities["brightness_temp"],
+        rtol=0.0,
         atol=0.1,
     )
 
@@ -120,26 +121,30 @@ def test_pr670_3d_minimize_memory_e_integral(tmp_path: Path) -> None:
         assert st.ionization_runs == n_nodes
         assert st.brightness_runs == n_nodes
 
-    # Both CPU and GPU must satisfy the #670 0.1 mK minimize-memory consistency criterion
+    # Both CPU and GPU must satisfy the #670 strict 0.1 mK minimize-memory criterion (rtol=0)
     np.testing.assert_allclose(
         cpu_off.global_quantities["brightness_temp"],
         cpu_on.global_quantities["brightness_temp"],
+        rtol=0.0,
         atol=0.1,
     )
     np.testing.assert_allclose(
         gpu_off.global_quantities["brightness_temp"],
         gpu_on.global_quantities["brightness_temp"],
+        rtol=0.0,
         atol=0.1,
     )
-    # And GPU must match CPU within 0.1 mK at every redshift node
+    # And GPU must match CPU within 0.1 mK at every redshift node (rtol=0)
     np.testing.assert_allclose(
         gpu_off.global_quantities["brightness_temp"],
         cpu_off.global_quantities["brightness_temp"],
+        rtol=0.0,
         atol=0.1,
     )
     np.testing.assert_allclose(
         gpu_on.global_quantities["brightness_temp"],
         cpu_on.global_quantities["brightness_temp"],
+        rtol=0.0,
         atol=0.1,
     )
 
@@ -208,7 +213,7 @@ def test_pr670_3d_global_quantities_and_extrema(
     g_max, g_min = _local_extrema_indices(gpu_t21)
     assert np.array_equal(g_max, c_max), f"{source_model} maxima mismatch: {g_max} vs {c_max}"
     assert np.array_equal(g_min, c_min), f"{source_model} minima mismatch: {g_min} vs {c_min}"
-    np.testing.assert_allclose(gpu_t21, cpu_t21, atol=0.1, rtol=2e-3)
+    np.testing.assert_allclose(gpu_t21, cpu_t21, rtol=0.0, atol=0.1)
 
     # Global xHI and Ts
     np.testing.assert_allclose(
@@ -232,5 +237,13 @@ def test_pr670_3d_global_quantities_and_extrema(
 
     ps_c = get_power(c_vox, boxlength=cpu_lc.lightcone_dimensions, bins_upto_boxlen=True)
     ps_g = get_power(g_vox, boxlength=gpu_lc.lightcone_dimensions, bins_upto_boxlen=True)
-    valid = np.isfinite(ps_c.power) & np.isfinite(ps_g.power)
+    assert ps_c.power.shape == ps_g.power.shape
+    valid = (
+        np.isfinite(ps_c.power)
+        & np.isfinite(ps_g.power)
+        & np.isfinite(ps_c.bin_avg)
+        & np.isfinite(ps_g.bin_avg)
+    )
+    assert int(np.sum(valid)) > 0, "Expected >=1 finite aligned power-spectrum k-bin"
+    np.testing.assert_allclose(ps_g.bin_avg[valid], ps_c.bin_avg[valid], rtol=1e-12, atol=1e-12)
     np.testing.assert_allclose(ps_g.power[valid], ps_c.power[valid], rtol=5e-3, atol=1e-3)

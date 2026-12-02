@@ -111,6 +111,7 @@ __device__ static inline void p21_atomic_add_double(double *addr, double val) {
 
 /* Runtime & stats (cuda_runtime.cu) */
 bool p21_cuda_ensure_init(void);
+bool p21_cuda_is_forked_child(void);
 cudaStream_t p21_cuda_stream(void);
 int p21_cuda_current_device(void);
 size_t p21_cuda_total_mem_bytes(void);

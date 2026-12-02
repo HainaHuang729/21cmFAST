@@ -6,6 +6,7 @@ import ctypes
 import json
 import os
 import resource
+import subprocess
 import sys
 import tempfile
 from datetime import UTC, datetime
@@ -321,6 +322,18 @@ def _bench_suite(name: str, make_fn, configs: list[tuple[str, bool, bool, int, b
     return res
 
 
+def _code_sha() -> str:
+    env_sha = os.environ.get("P21_CODE_SHA", "").strip()
+    if env_sha:
+        return env_sha
+    try:
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True, stderr=subprocess.DEVNULL
+        ).strip()
+    except Exception:  # noqa: BLE001
+        return "unknown"
+
+
 def main() -> None:
     out_path = Path(
         os.environ.get("P21_BENCH_OUT", "reports/upstream-validation/benchmarks/native_cuda_benchmarks.json")
@@ -328,15 +341,25 @@ def main() -> None:
     out_path.parent.mkdir(parents=True, exist_ok=True)
     assert lib.p21_cuda_is_compiled() == 1 and lib.p21_cuda_is_available() == 1
 
-    results: dict[str, Any] = {"generated_at": datetime.now(UTC).isoformat(), "suites": {}}
+    suites_filter_raw = os.environ.get("P21_BENCH_SUITES", "").strip()
+    suites_filter = {s.strip() for s in suites_filter_raw.split(",") if s.strip()} if suites_filter_raw else None
+
+    results: dict[str, Any] = {
+        "generated_at": datetime.now(UTC).isoformat(),
+        "code_sha": _code_sha(),
+        "suites": {},
+    }
     if os.environ.get("P21_BENCH_RESUME") == "1" and out_path.exists():
         results = json.loads(out_path.read_text())
+        results["code_sha"] = _code_sha()
         results["resumed_at"] = datetime.now(UTC).isoformat()
 
     def _flush() -> None:
         out_path.write_text(json.dumps(results, indent=2) + "\n")
 
     def _run_if_missing(suite_key: str, *args) -> None:
+        if suites_filter is not None and suite_key not in suites_filter:
+            return
         if suite_key in results.get("suites", {}):
             print(f"[BENCH] Skipping already-completed {suite_key}", flush=True)
             return
@@ -405,7 +428,9 @@ def main() -> None:
             ], wd,
         )
         # 768^3 / 256^3 (10-node lightcone probe first, then 3 repeats if safe)
-        if "e_integral_768_probe10" not in results.get("suites", {}):
+        if (suites_filter is None or "e_integral_768_probe10" in suites_filter) and (
+            "e_integral_768_probe10" not in results.get("suites", {})
+        ):
             try:
                 results["suites"]["e_integral_768_probe10"] = _bench_suite(
                     "e768", lambda nt: _make_e_integral_large(768, 256, 600.0, nt, zmin=6.0, zmax=15.0, step=1.10),

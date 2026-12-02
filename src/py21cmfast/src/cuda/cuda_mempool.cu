@@ -320,7 +320,7 @@ bool p21_cuda_registry_put_owned(const void *host_ptr, void *d_buf, size_t nbyte
 extern "C" {
 
 void p21_cuda_invalidate_host_ptr(const void *ptr) {
-    if (!ptr) {
+    if (!ptr || p21_cuda_is_forked_child()) {
         return;
     }
     void *d_old = nullptr;
@@ -343,6 +343,9 @@ void p21_cuda_invalidate_host_ptr(const void *ptr) {
 }
 
 void p21_cuda_registry_clear(void) {
+    if (p21_cuda_is_forked_child()) {
+        return;
+    }
     {
         std::lock_guard<std::mutex> lock(g_reg_mu);
         cudaStream_t stream = p21_cuda_stream();

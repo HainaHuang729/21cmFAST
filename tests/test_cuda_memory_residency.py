@@ -228,6 +228,58 @@ def test_rad_setup_reuse_after_cpu_mutation(tmp_path: Path) -> None:
             err_msg=f"Stale rad_setup cache after in-place host mutation on {key}",
         )
 
+    # Step 5: Mutate an active diff-table row in-place AND exercise host-pointer invalidation.
+    rad_setup.freq_int_heat_tbl_diff[:-1] *= 1.75
+    with p21.config.use(USE_CUDA=False, direc=str(tmp_path / "cpu2_diff")):
+        cpu_rad2_diff = p21.compute_radiation_fields(
+            redshift=z2,
+            emissivity_fields_list=[ef1, ef2],
+            perturbed_field=pf2,
+            previous_spin_temp=ts2,
+            rad_setup=rad_setup,
+            regenerate=True,
+            write=False,
+        )
+    with p21.config.use(USE_CUDA=True, direc=str(tmp_path / "gpu2_diff")):
+        gpu_rad2_diff = p21.compute_radiation_fields(
+            redshift=z2,
+            emissivity_fields_list=[ef1, ef2],
+            perturbed_field=pf2,
+            previous_spin_temp=ts2,
+            rad_setup=rad_setup,
+            regenerate=True,
+            write=False,
+        )
+    for key in cpu_rad2_diff.arrays:
+        np.testing.assert_allclose(
+            gpu_rad2_diff.get(key),
+            cpu_rad2_diff.get(key),
+            rtol=2e-3,
+            atol=1e-12,
+            err_msg=f"Stale rad_setup cache after in-place diff-table mutation on {key}",
+        )
+    lib.p21_cuda_invalidate_host_ptr(
+        ffi.cast("const void *", rad_setup.freq_int_heat_tbl_diff.ctypes.data)
+    )
+    with p21.config.use(USE_CUDA=True, direc=str(tmp_path / "gpu2_diff_inv")):
+        gpu_rad2_diff_inv = p21.compute_radiation_fields(
+            redshift=z2,
+            emissivity_fields_list=[ef1, ef2],
+            perturbed_field=pf2,
+            previous_spin_temp=ts2,
+            rad_setup=rad_setup,
+            regenerate=True,
+            write=False,
+        )
+    for key in cpu_rad2_diff.arrays:
+        np.testing.assert_allclose(
+            gpu_rad2_diff_inv.get(key),
+            cpu_rad2_diff.get(key),
+            rtol=2e-3,
+            atol=1e-12,
+            err_msg=f"Invalidation mismatch on diff table {key}",
+        )
+
 
 @requires_cuda_runtime
 def test_parameter_sweeps_cpu_gpu_alternation_and_cleanup(tmp_path: Path) -> None:
@@ -429,10 +481,94 @@ def test_multiprocessing_spawn_workers(tmp_path: Path) -> None:
         assert r["ion_runs"] >= 1
 
 
+def _probe_then_fork_spawn_worker(tmp_dir: str, seed: int) -> dict[str, Any]:
+    """Run in a clean spawn child: call ONLY p21_cuda_is_available(), then fork()."""
+    # Delayed import inside worker keeps parent runtime state isolated cleanly.
+    import py21cmfast as p21_w
+    from py21cmfast.c_21cmfast import ffi as ffi_w, lib as lib_w
+
+    assert lib_w.p21_cuda_is_available() == 1
+    inputs_w = _make_small_inputs(seed=seed, dim=24, hii_dim=12, use_ts_fluct=False, recomb_model="none")
+    with p21_w.config.use(USE_CUDA=False, direc=f"{tmp_dir}/probe_cpu_ref"):
+        cpu_ic = p21_w.compute_initial_conditions(
+            inputs=inputs_w.evolve_input_structs(N_THREADS=1), regenerate=True, write=False
+        )
+        ref_hires = np.array(cpu_ic.hires_density, copy=True)
+
+    fctx = mp.get_context("fork")
+    q: Any = fctx.Queue()
+
+    def _child() -> None:
+        try:
+            avail = int(lib_w.p21_cuda_is_available())
+            lib_w.p21_cuda_reset_stats()
+            st_pre = ffi_w.new("P21CudaStats *")
+            lib_w.p21_cuda_get_stats(st_pre)
+            with p21_w.config.use(USE_CUDA=True, direc=f"{tmp_dir}/probe_fork_child"):
+                ic_c = p21_w.compute_initial_conditions(
+                    inputs=inputs_w.evolve_input_structs(N_THREADS=1),
+                    regenerate=True,
+                    write=False,
+                )
+                child_hires = np.array(ic_c.hires_density, copy=True)
+            st_post = ffi_w.new("P21CudaStats *")
+            lib_w.p21_cuda_get_stats(st_post)
+            del ic_c
+            gc.collect()
+            max_diff = float(np.max(np.abs(child_hires - ref_hires)))
+            q.put(
+                (
+                    "ok",
+                    {
+                        "avail": avail,
+                        "dev_pre": int(st_pre.device_id),
+                        "ic_runs_post": int(st_post.ic_runs),
+                        "finite": bool(np.all(np.isfinite(child_hires))),
+                        "max_diff": max_diff,
+                    },
+                )
+            )
+        except BaseException as exc:  # noqa: BLE001
+            q.put(("exc", repr(exc)))
+
+    proc = fctx.Process(target=_child)
+    proc.start()
+    proc.join(timeout=30)
+    if proc.is_alive():
+        proc.kill()
+        proc.join(timeout=5)
+    assert proc.exitcode == 0, f"Probe-fork child crashed/timed out with exitcode={proc.exitcode}"
+    status, payload = q.get(timeout=5)
+    assert status == "ok", f"Probe-fork child raised: {payload}"
+    assert payload["avail"] == 0
+    assert payload["dev_pre"] == -1
+    assert payload["ic_runs_post"] == 0
+    assert payload["finite"] is True
+    assert payload["max_diff"] < 1e-6
+    return payload
+
+
 @requires_cuda_runtime
 def test_fork_after_cuda_init_behavior(tmp_path: Path) -> None:
-    """Audit behavior when fork() is called after parent initialized CUDA."""
+    """Audit fork() after availability probe, full parent CUDA init, and p21_cuda_cleanup()."""
+    # Scenario A: fork after ONLY p21_cuda_is_available() probe in a clean spawn worker
+    sctx = mp.get_context("spawn")
+    with sctx.Pool(processes=1) as spool:
+        probe_res = spool.apply(_probe_then_fork_spawn_worker, (str(tmp_path / "probe_spawn"), 4799))
+    assert probe_res["avail"] == 0 and probe_res["ic_runs_post"] == 0
+
+    # Prepare deterministic CPU references in parent before parent CUDA init
     inputs = _make_small_inputs(seed=4800, dim=24, hii_dim=12, use_ts_fluct=False, recomb_model="none")
+    child_inputs = inputs.evolve_input_structs(N_THREADS=1)
+    with p21.config.use(USE_CUDA=False, direc=str(tmp_path / "cpu_ref")):
+        cpu_ic = p21.compute_initial_conditions(inputs=child_inputs, regenerate=True, write=False)
+        cpu_pt = p21.perturb_field(
+            redshift=10.0, inputs=child_inputs, initial_conditions=cpu_ic, regenerate=True, write=False
+        )
+        cpu_hires_ref = np.array(cpu_ic.hires_density, copy=True)
+        cpu_pt_ref = np.array(cpu_pt.density, copy=True)
+
+    # Scenario B: full parent CUDA init -> fork child -> verify child CPU fallback & parent GPU intact
     with p21.config.use(USE_CUDA=True, direc=str(tmp_path / "parent")):
         _ = p21.compute_initial_conditions(inputs=inputs, regenerate=True, write=False)
 
@@ -445,12 +581,40 @@ def test_fork_after_cuda_init_behavior(tmp_path: Path) -> None:
             try:
                 # Use N_THREADS=1 in the forked child to isolate CUDA post-fork fallback
                 # from libgomp's own multi-threaded OpenMP fork() deadlock in prior CPU tests.
-                child_inputs = inputs.evolve_input_structs(N_THREADS=1)
+                avail_before = int(lib.p21_cuda_is_available())
+                lib.p21_cuda_reset_stats()
+                st_before = _get_stats()
                 with p21.config.use(USE_CUDA=True, direc=str(tmp_path / tag)):
                     ic_c = p21.compute_initial_conditions(
                         inputs=child_inputs, regenerate=True, write=False
                     )
-                    q.put(("ok", bool(np.all(np.isfinite(ic_c.hires_density)))))
+                    pt_c = p21.perturb_field(
+                        redshift=10.0,
+                        inputs=child_inputs,
+                        initial_conditions=ic_c,
+                        regenerate=True,
+                        write=False,
+                    )
+                    child_hires = np.array(ic_c.hires_density, copy=True)
+                    child_pt = np.array(pt_c.density, copy=True)
+                st_after = _get_stats()
+                # Exercise Array finalizer GC in forked child (calls p21_cuda_invalidate_host_ptr)
+                del ic_c, pt_c
+                gc.collect()
+                q.put(
+                    (
+                        "ok",
+                        {
+                            "avail_before": avail_before,
+                            "dev_before": int(st_before.device_id),
+                            "ic_before": int(st_before.ic_runs),
+                            "ic_after": int(st_after.ic_runs),
+                            "perturb_after": int(st_after.perturb_runs),
+                            "hires_max_diff": float(np.max(np.abs(child_hires - cpu_hires_ref))),
+                            "pt_max_diff": float(np.max(np.abs(child_pt - cpu_pt_ref))),
+                        },
+                    )
+                )
             except BaseException as exc:  # noqa: BLE001
                 q.put(("exc", repr(exc)))
 
@@ -462,11 +626,34 @@ def test_fork_after_cuda_init_behavior(tmp_path: Path) -> None:
             proc.join(timeout=5)
         assert proc.exitcode == 0, f"Forked child ({tag}) crashed/timed out with exitcode={proc.exitcode}"
         status, detail = q.get(timeout=5)
-        assert status == "ok" and detail is True
+        assert status == "ok", f"Forked child ({tag}) failed: {detail}"
+        assert detail["avail_before"] == 0
+        assert detail["dev_before"] == -1
+        assert detail["ic_before"] == 0
+        assert detail["ic_after"] == 0
+        assert detail["perturb_after"] == 0
+        assert detail["hires_max_diff"] < 1e-6
+        assert detail["pt_max_diff"] < 1e-6
 
     _run_fork_child("child")
+    # Parent GPU runtime must remain fully functional after child exits
+    assert lib.p21_cuda_is_available() == 1
+    lib.p21_cuda_reset_stats()
+    with p21.config.use(USE_CUDA=True, direc=str(tmp_path / "parent_after_fork")):
+        p_ic = p21.compute_initial_conditions(inputs=inputs, regenerate=True, write=False)
+        p_pt = p21.perturb_field(
+            redshift=10.0, inputs=inputs, initial_conditions=p_ic, regenerate=True, write=False
+        )
+    st_parent = _get_stats()
+    assert st_parent.ic_runs >= 1 and st_parent.perturb_runs >= 1
+    np.testing.assert_allclose(p_pt.density, cpu_pt_ref, rtol=5e-4, atol=5e-4)
 
-    # Even if parent called p21_cuda_cleanup() before fork(), CUDA runtime still
-    # forbids initializing CUDA in a forked child of the same process.
+    # Scenario C: Even if parent called p21_cuda_cleanup() before fork(), child still
+    # falls back to CPU safely while parent can re-initialize CUDA cleanly afterward.
     lib.p21_cuda_cleanup()
     _run_fork_child("child_after_cleanup")
+    assert lib.p21_cuda_is_available() == 1
+    lib.p21_cuda_reset_stats()
+    with p21.config.use(USE_CUDA=True, direc=str(tmp_path / "parent_after_cleanup_fork")):
+        _ = p21.compute_initial_conditions(inputs=inputs, regenerate=True, write=False)
+    assert _get_stats().ic_runs >= 1
