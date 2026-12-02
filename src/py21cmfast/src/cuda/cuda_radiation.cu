@@ -850,6 +850,12 @@ bool rad_setup_entry_matches(const DeviceRadSetupCache &e, const RadiationFields
         e.freq_lya_diff_host != rad_setup->freq_int_lya_tbl_diff) {
         return false;
     }
+    if (!rad_setup->m_xHII_low_box || !rad_setup->inverse_val_box ||
+        !rad_setup->freq_int_heat_tbl || !rad_setup->freq_int_heat_tbl_diff ||
+        !rad_setup->freq_int_ion_tbl || !rad_setup->freq_int_ion_tbl_diff ||
+        !rad_setup->freq_int_lya_tbl || !rad_setup->freq_int_lya_tbl_diff) {
+        return false;
+    }
     const size_t ibytes = total * sizeof(int);
     const size_t fbytes = total * sizeof(float);
     const size_t tbytes = (size_t)x_int_NXHII * (size_t)num_R * sizeof(double);
@@ -1206,8 +1212,10 @@ void p21_cuda_radiation_invalidate_host_ptr(const void *ptr) {
     for (auto it = g_setup_cache.begin(); it != g_setup_cache.end();) {
         const DeviceRadSetupCache &e = it->second;
         if ((const void *)e.key_m_xhii == ptr || (const void *)e.inverse_val_host == ptr ||
-            (const void *)e.freq_heat_host == ptr || (const void *)e.freq_ion_host == ptr ||
-            (const void *)e.freq_lya_host == ptr) {
+            (const void *)e.inverse_diff_host == ptr || (const void *)e.freq_heat_host == ptr ||
+            (const void *)e.freq_heat_diff_host == ptr || (const void *)e.freq_ion_host == ptr ||
+            (const void *)e.freq_ion_diff_host == ptr || (const void *)e.freq_lya_host == ptr ||
+            (const void *)e.freq_lya_diff_host == ptr) {
             DeviceRadSetupCache copy = it->second;
             it = g_setup_cache.erase(it);
             free_setup_entry(&copy, stream);

@@ -437,27 +437,36 @@ def test_fork_after_cuda_init_behavior(tmp_path: Path) -> None:
         _ = p21.compute_initial_conditions(inputs=inputs, regenerate=True, write=False)
 
     ctx = mp.get_context("fork")
-    q: Any = ctx.Queue()
 
-    def _forked_child() -> None:
-        try:
-            # Use N_THREADS=1 in the forked child to isolate CUDA post-fork fallback
-            # from libgomp's own multi-threaded OpenMP fork() deadlock in prior CPU tests.
-            child_inputs = inputs.evolve_input_structs(N_THREADS=1)
-            with p21.config.use(USE_CUDA=True, direc=str(tmp_path / "child")):
-                ic_c = p21.compute_initial_conditions(
-                    inputs=child_inputs, regenerate=True, write=False
-                )
-                q.put(("ok", bool(np.all(np.isfinite(ic_c.hires_density)))))
-        except BaseException as exc:  # noqa: BLE001
-            q.put(("exc", repr(exc)))
+    def _run_fork_child(tag: str) -> None:
+        q: Any = ctx.Queue()
 
-    proc = ctx.Process(target=_forked_child)
-    proc.start()
-    proc.join(timeout=30)
-    if proc.is_alive():
-        proc.kill()
-        proc.join(timeout=5)
-    assert proc.exitcode == 0, f"Forked child crashed/timed out with exitcode={proc.exitcode}"
-    status, detail = q.get(timeout=5)
-    assert status == "ok" and detail is True
+        def _forked_child() -> None:
+            try:
+                # Use N_THREADS=1 in the forked child to isolate CUDA post-fork fallback
+                # from libgomp's own multi-threaded OpenMP fork() deadlock in prior CPU tests.
+                child_inputs = inputs.evolve_input_structs(N_THREADS=1)
+                with p21.config.use(USE_CUDA=True, direc=str(tmp_path / tag)):
+                    ic_c = p21.compute_initial_conditions(
+                        inputs=child_inputs, regenerate=True, write=False
+                    )
+                    q.put(("ok", bool(np.all(np.isfinite(ic_c.hires_density)))))
+            except BaseException as exc:  # noqa: BLE001
+                q.put(("exc", repr(exc)))
+
+        proc = ctx.Process(target=_forked_child)
+        proc.start()
+        proc.join(timeout=30)
+        if proc.is_alive():
+            proc.kill()
+            proc.join(timeout=5)
+        assert proc.exitcode == 0, f"Forked child ({tag}) crashed/timed out with exitcode={proc.exitcode}"
+        status, detail = q.get(timeout=5)
+        assert status == "ok" and detail is True
+
+    _run_fork_child("child")
+
+    # Even if parent called p21_cuda_cleanup() before fork(), CUDA runtime still
+    # forbids initializing CUDA in a forked child of the same process.
+    lib.p21_cuda_cleanup()
+    _run_fork_child("child_after_cleanup")

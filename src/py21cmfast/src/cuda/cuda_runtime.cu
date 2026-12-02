@@ -22,7 +22,7 @@ bool is_forked_child_locked(void) {
     if (g_fork_disabled) {
         return true;
     }
-    if (g_initialized && g_init_pid != getpid()) {
+    if (g_init_pid != (pid_t)-1 && g_init_pid != getpid()) {
         g_fork_disabled = true;
         return true;
     }
