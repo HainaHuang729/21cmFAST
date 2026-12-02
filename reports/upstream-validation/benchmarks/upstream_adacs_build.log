@@ -1,0 +1,2 @@
+meson=MISSING ninja=MISSING cmake=MISSING nvcc=/usr/local/cuda-12.6/bin/nvcc
+ADACS_PR670_BLOCKED: missing meson/ninja/nanobind in cluster environment

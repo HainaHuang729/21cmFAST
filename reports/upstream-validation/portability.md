@@ -2,7 +2,7 @@
 
 **Target upstream architecture**: `21cmfast/21cmFAST` `gpu-build-v4` (`6e749b5`) / PR #622 / PR #670 (`f303ad38`), which uses **Meson + nanobind** (`meson.build`, `src/py21cmfast/src/meson.build`) rather than CFFI (`build_cffi.py`).
 
-> **Architectural Principle**: Do **NOT** replace upstream's Meson + nanobind build system with CFFI. Instead, port individual self-contained C/CUDA subsystems (`cuda_api.h` surface + `.cu` kernels) behind clean Meson build targets (`use_cuda` option) and nanobind bindings, adding runtime toggle/residency hooks (`p21_cuda_set_enabled`, `p21_cuda_cleanup`) where appropriate. Note that an empirical build attempt of PR #670 (`upstream_pr670_src`) on `phy-gpus` was **BLOCKED** by missing `meson`, `ninja`, `cmake`, and `nanobind` in the cluster environment ([upstream_adacs_build.log](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/benchmarks/upstream_adacs_build.log)), so upstream Meson integration estimates below are derived from source inspection of `gpu-build-v4` and PR #670.
+> **Architectural Principle**: Do **NOT** replace upstream's Meson + nanobind build system with CFFI. Instead, port individual self-contained C/CUDA subsystems (`cuda_api.h` surface + `.cu` kernels) behind clean Meson build targets (`use_cuda` option) and nanobind bindings, adding runtime toggle/residency hooks (`p21_cuda_set_enabled`, `p21_cuda_cleanup`) where appropriate. Note that an empirical build attempt of PR #670 (`upstream_pr670_src`) on `phy-gpus` was **BLOCKED** by missing `meson`, `ninja`, `cmake`, and `nanobind` in the cluster environment ([upstream_adacs_build.log](benchmarks/upstream_adacs_build.log)), so upstream Meson integration estimates below are derived from source inspection of `gpu-build-v4` and PR #670.
 
 ---
 
@@ -105,7 +105,7 @@
 - **Porting difficulty**: **Low–Medium** (easy as C/CUDA helper; careful integration needed if upstream nanobind objects copy/move host buffers or mutate them outside C entrypoints).
 - **Numerical risks**:
   - Stale-cache / ABA silent scientific corruption if ANY secondary cache (`g_setup_cache`, `g_accum_cache`, `g_d_mhr_*`) keys by raw pointer without hashing — **verified and fixed** for `DeviceRadSetupCache` in `cuda_radiation.cu`. Note `g_accum_cache` and MHR tables remain pointer/param-keyed for accumulation within one redshift step, and callers mutating arrays manually should avoid stale assumptions.
-  - CPU overhead of full-buffer hashing grows linearly with grid size: measured `0.79 ms` at $192^3$ float32, `9.23 ms` at $384^3$ float32, `79.0 ms` at $768^3$ float32, and `158.2 ms` at $768^3$ float64 ([fingerprint_overhead.json](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/memory/fingerprint_overhead.json)). At $768^3$, repeated full-buffer scans should be replaced or skipped when dirty-tracking/nanobind ownership flags are available.
+  - CPU overhead of full-buffer hashing grows linearly with grid size: measured `0.79 ms` at $192^3$ float32, `9.23 ms` at $384^3$ float32, `79.0 ms` at $768^3$ float32, and `158.2 ms` at $768^3$ float64 ([fingerprint_overhead.json](memory/fingerprint_overhead.json)). At $768^3$, repeated full-buffer scans should be replaced or skipped when dirty-tracking/nanobind ownership flags are available.
 - **GPU architecture requirements**: Hardware-agnostic; LRU budget caps at `min(total_vram / 2, 4 GiB)` (`p21_cuda_total_mem_bytes`).
 - **Validation requirements**:
   - Explicit in-place host buffer mutation tests (NumPy slice write without pointer change).

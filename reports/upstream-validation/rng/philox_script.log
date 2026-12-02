@@ -1,0 +1,3 @@
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=48, BOX_LEN=64.0, resolution=1.3333333333333333 Mpc Mpc.
+  v(inst, attr, value)
+PHILOX_VALIDATION overall_status=PASS wrote /home/user/hnhuang/upstream_validation_20261202/reports/rng/philox_validation.json

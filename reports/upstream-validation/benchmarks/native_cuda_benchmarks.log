@@ -1,0 +1,104 @@
+[BENCH] Starting e192...
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=192, BOX_LEN=200.0, resolution=1.0416666666666667 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+  e192.cuda_t2: median total = 7.032s
+  e192.cuda_t8: median total = 6.862s
+  e192.cpu_t1: median total = 81.979s
+  e192.cpu_t8: median total = 21.059s
+  e192.cpu_t16: median total = 17.363s
+  e192.cpu_t32: median total = 31.204s
+[BENCH] Starting e384...
+  e384.cuda_t8: median total = 23.835s
+  e384.cpu_t8: median total = 85.562s
+  e384.cpu_t16: median total = 66.524s
+  e384.cpu_t32: median total = 68.659s
+[BENCH] Starting l192...
+  l192.cuda_t8: median total = 3.285s
+  l192.cpu_t8: median total = 6.793s
+  l192.cpu_t16: median total = 6.373s
+[BENCH] Starting dexm96...
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/coeval.py:1037: UserWarning: You have turned off caching for the perturbed halo fields, but are evolving them across multiple redshifts. This will result in very high memory usage
+  halofield_list = evolve_halos(
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_masses' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'star_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'sfr_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'xray_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_coords' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+  dexm96.cuda_t8: median total = 0.864s
+  dexm96.cpu_t8: median total = 2.778s
+  dexm96.cpu_t16: median total = 2.975s
+[BENCH] Starting chmf96...
+  chmf96.cuda_gsl_t8: median total = 2.022s
+  chmf96.cuda_philox_t8: median total = 1.750s
+  chmf96.cpu_t8: median total = 5.603s
+  chmf96.cpu_t16: median total = 4.742s
+[BENCH] Starting mcg192...
+Traceback (most recent call last):
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/devel/run_upstream_benchmarks.py", line 413, in <module>
+    main()
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/devel/run_upstream_benchmarks.py", line 387, in main
+    results["suites"]["mcg_minihalos_192"] = _bench_suite(
+                                             ^^^^^^^^^^^^^
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/devel/run_upstream_benchmarks.py", line 299, in _bench_suite
+    cold_rec = _run_once(
+               ^^^^^^^^^^
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/devel/run_upstream_benchmarks.py", line 122, in _run_once
+    ics = p21.compute_initial_conditions(inputs=inputs, regenerate=True, write=False)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/_param_config.py", line 477, in __call__
+    out = self._func(**kwargs)
+          ^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/_global_initialization.py", line 302, in wrapper
+    with c_state(
+  File "/usr/lib/python3.12/contextlib.py", line 137, in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/_global_initialization.py", line 147, in scope
+    self.init(
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/_global_initialization.py", line 125, in init
+    self._initialize_power_spectrum()
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/_global_initialization.py", line 213, in _initialize_power_spectrum
+    self._broadcast_input_struct()
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/_global_initialization.py", line 203, in _broadcast_input_struct
+    self.inputs.cosmo_tables._cstruct,
+    ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<attrs generated getattr py21cmfast.wrapper.inputs.InputParameters>", line 6, in __getattr__
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/inputs.py", line 2541, in cosmo_tables
+    classy_output = run_classy(
+                    ^^^^^^^^^^^
+  File "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/classy_interface.py", line 110, in run_classy
+    output.compute(level=level)
+  File "python/classy.pyx", line 568, in classy._classy.Class.compute
+classy._classy.CosmoSevereError: 
+
+Error in Class: input_read_from_file(L:420) :error in input_shooting(pfc,ppr,pba,pth,ppt,ptr,ppm,phr,pfo,ple,psd,pop, input_verbose, &has_shooting, errmsg);
+=>input_shooting(L:821) :error in input_try_unknown_parameters(&A_s, 1, &fzw, &sigma8_or_S8, errmsg);
+=>input_try_unknown_parameters(L:1416) :error in thermodynamics_init(&pr,&ba,&th);
+=>thermodynamics_init(L:342) :error in thermodynamics_helium_from_bbn(ppr,pba,pth);
+=>thermodynamics_helium_from_bbn(L:595) :could not open fA with name /home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/classy/external/bbn/sBBN_2025.dat and mode "r"
+[BENCH] Skipping already-completed e_integral_192
+[BENCH] Skipping already-completed e_integral_384
+[BENCH] Skipping already-completed l_integral_192
+[BENCH] Skipping already-completed dexm_esf_96
+[BENCH] Skipping already-completed chmf_sampler_96
+[BENCH] Starting mcg192...
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=192, BOX_LEN=200.0, resolution=1.0416666666666667 Mpc Mpc.
+  v(inst, attr, value)
+  mcg192.cuda_t8: median total = 28.314s
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=192, BOX_LEN=200.0, resolution=1.0416666666666667 Mpc Mpc.
+  v(inst, attr, value)
+  mcg192.cpu_t8: median total = 33.338s
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=192, BOX_LEN=200.0, resolution=1.0416666666666667 Mpc Mpc.
+  v(inst, attr, value)
+  mcg192.cpu_t16: median total = 20.346s
+[BENCH] Starting e768...
+  e768.cuda_t16: median total = 94.743s
+  e768.cpu_t32: median total = 590.890s
+BENCHMARKS_DONE wrote /home/user/hnhuang/upstream_validation_20261202/reports/benchmarks/native_cuda_benchmarks.json

@@ -1,0 +1,28 @@
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=192, BOX_LEN=200.0, resolution=1.0416666666666667 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=48, BOX_LEN=150.0, resolution=3.125 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Your model (either SOURCE_MODEL=='CONST-ION-EFF' or INTEGRATION_METHOD_X=='GAMMA-APPROX')uses the EPS conditional mass function normalised to the unconditional massfunction provided by the user as matter_options.HMF
+  v(inst, attr, value)
+FMA_WORKER_DONE mode=cpu t192=[21.21652627387084] t384=[83.98316369694658]
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=192, BOX_LEN=200.0, resolution=1.0416666666666667 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=48, BOX_LEN=150.0, resolution=3.125 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Your model (either SOURCE_MODEL=='CONST-ION-EFF' or INTEGRATION_METHOD_X=='GAMMA-APPROX')uses the EPS conditional mass function normalised to the unconditional massfunction provided by the user as matter_options.HMF
+  v(inst, attr, value)
+FMA_WORKER_DONE mode=fmad_false t192=[6.82118027494289, 6.814740534173325, 6.8041919860988855] t384=[23.70112091396004, 23.45546414400451, 23.514542364981025]
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=192, BOX_LEN=200.0, resolution=1.0416666666666667 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=48, BOX_LEN=150.0, resolution=3.125 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Your model (either SOURCE_MODEL=='CONST-ION-EFF' or INTEGRATION_METHOD_X=='GAMMA-APPROX')uses the EPS conditional mass function normalised to the unconditional massfunction provided by the user as matter_options.HMF
+  v(inst, attr, value)
+FMA_WORKER_DONE mode=fmad_true t192=[6.8156674259807914, 6.801620892016217, 6.818185248179361] t384=[23.575105316005647, 23.401177474996075, 23.421466363128275]
+FMA_ABLATION_DONE wrote /home/user/hnhuang/upstream_validation_20261202/reports/fma-ablation/fma_ablation.json

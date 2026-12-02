@@ -1,0 +1,17 @@
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=48, BOX_LEN=150.0, resolution=3.125 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Your model (either SOURCE_MODEL=='CONST-ION-EFF' or INTEGRATION_METHOD_X=='GAMMA-APPROX')uses the EPS conditional mass function normalised to the unconditional massfunction provided by the user as matter_options.HMF
+  v(inst, attr, value)
+/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=96, BOX_LEN=150.0, resolution=1.5625 Mpc Mpc.
+  v(inst, attr, value)
+WROTE /home/user/hnhuang/upstream_validation_20261202/reports/regression/pr670_regressions.json

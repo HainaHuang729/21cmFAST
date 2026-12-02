@@ -1,0 +1,13 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/bin/python
+cachedir: .pytest_cache
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/user/hnhuang/upstream_validation_20261202/build_cuda
+configfile: setup.cfg
+plugins: benchmark-5.3.1, plt-1.1.1, mock-3.17.0, typeguard-4.6.1
+collecting ... collected 1 item
+
+tests/test_cuda_philox_rng.py::test_p21_philox_kat_streams_carries_and_geometry PASSED [100%]
+
+- generated xml file: /home/user/hnhuang/upstream_validation_20261202/reports/rng/philox_junit.xml -
+============================== 1 passed in 1.60s ===============================

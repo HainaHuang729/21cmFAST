@@ -10,18 +10,18 @@ Directory of reproducible experimental logs, raw JSON telemetry, statistical ana
 
 | Path | Description |
 | --- | --- |
-| [`validation-summary.md`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/validation-summary.md) | Complete English scientific & engineering validation report covering Phases 0–7. |
-| [`portability.md`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/portability.md) | 10-component portability evaluation for upstream Meson + nanobind architecture. |
-| [`issue-update.md`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/issue-update.md) | Draft progress update ready to paste into `HainaHuang729/21cmFAST#1`. |
-| [`upstream-pr-addendum.md`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/upstream-pr-addendum.md) | Draft technical addendum ready for an upstream 21cmFAST Draft PR. |
-| [`upstream-draft-pr.md`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/upstream-draft-pr.md) | Complete copy-paste-ready GitHub Draft PR template (title, body, benchmarks, roadmap, checklist). |
-| [`environment.json`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/environment.json) | Audited hardware, driver, CUDA 12.6, GCC 13.3, GSL 2.7, FFTW 3.3.10, and build metadata. |
-| [`source-comparison.md`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/source-comparison.md) | Line-level source comparison against upstream `gpu-build-v4` (`6e749b5`) and PR #670 (`f303ad38`). |
-| [`build_cpu.log`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/build_cpu.log), [`build_cuda.log`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/build_cuda.log), [`build_cuda_fmad_true.log`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/build_cuda_fmad_true.log) | Full CFFI compilation logs for all 3 build configurations (`ldd_cpu.txt`, `ldd_cuda.txt`). |
-| `regression/` | Phase 1 test matrix logs & JUnit XMLs (`cpu_only_*`, `cuda_disabled_*`, `cuda_enabled_*`), 6 isolated `photoncons_*` logs/XMLs, `pr670_junit.xml`, `pr670_regressions.json`, post-fix `phase2_postfix.*`. |
+| [`validation-summary.md`](validation-summary.md) | Complete English scientific & engineering validation report covering Phases 0–7. |
+| [`portability.md`](portability.md) | 10-component portability evaluation for upstream Meson + nanobind architecture. |
+| [`issue-update.md`](issue-update.md) | Draft progress update ready to paste into `HainaHuang729/21cmFAST#1`. |
+| [`upstream-pr-addendum.md`](upstream-pr-addendum.md) | Draft technical addendum ready for an upstream 21cmFAST Draft PR. |
+| [`upstream-draft-pr.md`](upstream-draft-pr.md) | Complete copy-paste-ready GitHub Draft PR template (title, body, benchmarks, roadmap, checklist). |
+| [`environment.json`](environment.json) | Audited hardware, driver, CUDA 12.6, GCC 13.3, GSL 2.7, FFTW 3.3.10, and build metadata. |
+| [`source-comparison.md`](source-comparison.md) | Line-level source comparison against upstream `gpu-build-v4` (`6e749b5`) and PR #670 (`f303ad38`). |
+| [`build_cpu.log`](build_cpu.log), [`build_cuda.log`](build_cuda.log), [`rebuild_build_cuda_final.log`](rebuild_build_cuda_final.log), [`build_cuda_fmad_true.log`](build_cuda_fmad_true.log) | Full CFFI compilation logs (initial CPU/CUDA, final hardened `--fmad=false` CUDA rebuild, and `--fmad=true` build) plus `ldd_cpu.txt`, `ldd_cuda.txt`. |
+| `regression/` | Pre-patch Phase 1 logs/XMLs (`cpu_only_*`, `cuda_disabled_*`, `cuda_enabled_*`), 6 isolated `photoncons_*` logs/XMLs, `pr670_junit.xml`, `pr670_regressions.json`, post-`4bc4021` `phase2_postfix.*`, and final post-hardening 8-file matrix (`post_patch_cpu_only.*`, `post_patch_cuda_disabled.*`, `post_patch_cuda_enabled.*`). |
 | `rng/` | Phase 2 `P21PhiloxRng` validation: `philox_validation.json`, `philox_script.log`, `philox_pytest.log`, `philox_junit.xml`. |
-| `ensemble/` | Phase 3 CHMF-SAMPLER ensemble: pre-registered [`protocol.md`](file:///Users/amadeus/Documents/ChatGPT/21cmFAST/reports/upstream-validation/ensemble/protocol.md), `summary_n{8,32,64,128}.json`, `raw_128seed.json`, `ensemble.log`. |
-| `memory/` | Phase 4 residency tests (`residency_prefix.*`, post-fix `residency.*`), `soak_100_iters.json`, `fingerprint_overhead.json`, CUDA `compute-sanitizer` logs (`memcheck`, `initcheck`, `synccheck`, `racecheck`) & `sanitizer_summary.json`. |
+| `ensemble/` | Phase 3 CHMF-SAMPLER ensemble: pre-registered [`protocol.md`](ensemble/protocol.md), `summary_n{8,32,64,128}.json`, `raw_128seed.json`, `ensemble.log`. |
+| `memory/` | Phase 4 residency tests (`residency_prefix.*`, `residency.*`), `soak_100_iters.json`, `fingerprint_overhead.json`, CUDA `compute-sanitizer` logs (`memcheck`, `initcheck`, `synccheck`, `racecheck`, and final `sanitizer_memcheck_post_patch.log`) & `sanitizer_summary.json`. |
 | `benchmarks/` | Phase 5 pinned `a4` benchmarks (`native_cuda_benchmarks.json`, `native_cuda_benchmarks.log`) and ADACS PR #670 isolated build log (`upstream_adacs_build.log` — `BLOCKED`). |
 | `fma-ablation/` | Phase 6 `--fmad=false` vs `--fmad=true` comparison (`fma_ablation.json`, `fma_ablation.log`) and `--fmad=true` pytest suite (`fmad_true_pytest.log`, `fmad_true_junit.xml`). |
 
@@ -34,9 +34,9 @@ Directory of reproducible experimental logs, raw JSON telemetry, statistical ana
 USE_CUDA=0 python build_cffi.py
 USE_CUDA=1 CUDA_ARCHS=86 python build_cffi.py
 
-# Phase 1: 3-config matrix & PR #670 regressions
-PYTHONPATH=src P21_USE_CUDA=0 python -m pytest -v tests/test_global_evolution.py tests/test_cuda_phase1.py tests/test_cuda_phase2.py tests/test_cuda_phase3.py tests/test_photoncons.py
-PYTHONPATH=src P21_USE_CUDA=1 python -m pytest -v tests/test_cuda_upstream_regressions.py
+# Phase 1: Pre-patch 5-file matrix, PR #670 regressions, and final post-patch 8-file P0 matrix
+PYTHONPATH=src P21_USE_CUDA=0 python -m pytest -v tests/test_global_evolution.py tests/test_cuda_phase1.py tests/test_cuda_phase2.py tests/test_cuda_phase3.py tests/test_photoncons.py tests/test_cuda_upstream_regressions.py tests/test_cuda_philox_rng.py tests/test_cuda_memory_residency.py
+PYTHONPATH=src P21_USE_CUDA=1 python -m pytest -v tests/test_global_evolution.py tests/test_cuda_phase1.py tests/test_cuda_phase2.py tests/test_cuda_phase3.py tests/test_photoncons.py tests/test_cuda_upstream_regressions.py tests/test_cuda_philox_rng.py tests/test_cuda_memory_residency.py
 PYTHONPATH=src P21_USE_CUDA=1 python devel/run_pr670_regressions.py
 
 # Phase 2: Philox4x32-10 RNG validation

@@ -1,0 +1,17 @@
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/coeval.py:1037: UserWarning: You have turned off caching for the perturbed halo fields, but are evolving them across multiple redshifts. This will result in very high memory usage
+  halofield_list = evolve_halos(
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_masses' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'star_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'sfr_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'xray_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_coords' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+[ENSEMBLE checkpoint N=8] saved summary_n8.json
+[ENSEMBLE checkpoint N=32] saved summary_n32.json
+[ENSEMBLE checkpoint N=64] saved summary_n64.json
+[ENSEMBLE checkpoint N=128] saved summary_n128.json
+ENSEMBLE_DONE N=128 wrote /home/user/hnhuang/upstream_validation_20261202/reports/ensemble

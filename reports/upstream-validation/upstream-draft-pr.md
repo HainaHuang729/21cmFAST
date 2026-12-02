@@ -38,10 +38,10 @@ Full raw JSON telemetry, JUnit XMLs, logs, and component assessments are indexed
 ## Validation Summary (RTX A6000 48 GiB `sm_86`, CUDA 12.6, Threadripper PRO 5975WX)
 
 ### 1. Functional Regressions & Historical PR #670 Scenarios
-- **3-Config Matrix** (`test_global_evolution.py`, `test_cuda_phase{1,2,3}.py`, `test_photoncons.py`):
-  - CPU-only build (`USE_CUDA=0`): `21 passed, 86 skipped, 1 xfailed` (expected `X-INTEGRAL` XFAIL).
-  - CUDA build with GPU disabled (`P21_USE_CUDA=0`): `107 passed, 1 xfailed` (`363.73s`).
-  - CUDA build with GPU enabled (`P21_USE_CUDA=1`): `107 passed, 1 xfailed` (`343.07s`) pre-hardening; after the final C/CUDA residency/fork fixes, `test_cuda_memory_residency.py` (`8/8`) and `test_cuda_phase2.py` (`27/27`) passed on `--fmad=false`, and all `89/89` Phase 1–3 tests passed on `--fmad=true`.
+- **Final Post-Hardening 3-Config P0 Matrix** (`test_global_evolution.py`, `test_cuda_phase{1,2,3}.py`, `test_photoncons.py`, `test_cuda_upstream_regressions.py`, `test_cuda_philox_rng.py`, `test_cuda_memory_residency.py`):
+  - CPU-only build (`USE_CUDA=0`, `P21_USE_CUDA=0`): `23 passed, 98 skipped, 1 xfailed` (`90.04s`; pre-patch 5-file baseline `21 passed, 86 skipped, 1 xfailed`).
+  - CUDA build (`--fmad=false`) with GPU disabled (`P21_USE_CUDA=0`): `121 passed, 1 xfailed` (`414.35s`; pre-patch 5-file baseline `107 passed, 1 xfailed`).
+  - CUDA build (`--fmad=false`) with GPU enabled (`P21_USE_CUDA=1`): `121 passed, 1 xfailed` (`395.29s`; pre-patch 5-file baseline `107 passed, 1 xfailed`; `--fmad=true` Phase 1–3 passed `89/89`).
 - **`test_photoncons.py` Isolation**: All 6 standalone and post-Phase-2 runs across `cpu_only`, `cuda_off`, and `cuda_on` exited cleanly (`32/32` combined on `cuda_on`).
 - **PR #670 Failure Scenarios** (`tests/test_cuda_upstream_regressions.py` 5/5 passed; `devel/run_pr670_regressions.py`):
   - Ported `v4.2` `test_minimize_memory_on_global_evolution` (`HII_DIM=1`, CPU fallback by design): `0.0 mK` diff.
@@ -63,10 +63,10 @@ Fixed `96^3 / 32^3`, $L=84\text{ Mpc}$, `seeds = 81033..81160` (`HALO_CATALOG_ME
 - **Median Compute Time ($N=128$)**: `8.628s` (`cpu_gsl`) $\to$ `2.320s` (`cuda_default`, **3.72x**) $\to$ `1.813s` (`cuda_fast_philox`, **4.76x**, `2.47 GiB` peak VRAM).
 - **`cuda_fast_philox` vs `cpu_gsl` at $N=128$ (10,000 bootstrap resamples)**:
   - Global $T_{21}$: `95% CI = [-0.058, +0.172] mK` (`|d|=0.081`); $x_{\mathrm{HI}}$: `[-0.00011, +0.00013]` (`|d|=0.006`); $T_s$: `[-0.12%, +0.12%]` (`|d|=0.005`); `sfrd_acg`: `[-0.52%, +0.22%]`; $n_{\mathrm{halo}}$ & $M_{\mathrm{tot}}/V$: max `|CI| <= 0.092%`; $\Delta^2_{21}(k \in [0.1, 1.0])$ median rel diff `0.411%` (max `2.242%`). All meet our pre-registered thresholds (`ensemble/protocol.md`).
-  - HMF bins ($\ge 20$ mean halos/box): all point-estimate mean differences $\le 1.88\%$ (`d <= 0.145`); rare exponential-tail bins (~27 halos/box) have $\pm 5.8\text{–}6.8\%$ single-bin Poisson Monte Carlo CIs in both `cuda_default` and `cuda_fast_philox`.
+  - HMF bins ($\ge 20$ mean halos/box): `14/18` bins meet $\pm 3.0\%$ 95% bootstrap CI; `4` sparse high-mass exponential-tail bins fail the $\pm 3.0\%$ CI width criterion in `cuda_fast_philox` (`z=9.5` `[10.50,10.75)` `[-2.32%,+3.14%]` & `[10.75,11.00)` `[-6.82%,+4.24%]`; `z=11.5` `[10.00,10.25)` `[-0.26%,+4.02%]` & `[10.25,10.50)` `[-3.80%,+5.79%]`) as do `3/18` in deterministic `cuda_default` due to Poisson sample variance at low halo counts (~27 halos/box), while all point-estimate mean differences remain $\le 1.88\%$ (`d <= 0.145`).
 
 ### 4. Memory Safety, Sanitizer Verification & FMA Ablation
-- **CUDA `compute-sanitizer` (CUDA 12.6)**: `memcheck --leak-check full` (`0 errors`, `0 bytes leaked in 0 allocations`), `initcheck` (`0 errors`), `synccheck` (`0 errors`), `racecheck` (`0 hazards`).
+- **CUDA `compute-sanitizer` (CUDA 12.6)**: 4-tool sweep (`memcheck --leak-check full`, `initcheck`, `synccheck`, `racecheck`) clean (`0 errors`, `0 bytes leaked`, `0 hazards`), and final post-hardening `memcheck --leak-check full` re-verified `0 errors` and `0 bytes leaked in 0 allocations`.
 - **100-Iteration Alternating Soak**: `25,238` allocs == `25,238` frees (`post_cleanup_alloc_minus_free = 0`), `pool_used = pool_reserved = 0` after `p21_cuda_cleanup()`, `0.0 MiB` VRAM/RSS drift between iterations 50 and 100.
 - **Residency & Hardening Fixes Included**:
   - `cuda_radiation.cu`: Added full content-hash checks (`p21_hash_host_bytes`) to `DeviceRadSetupCache` to catch in-place host mutations of reused `RadiationFieldsSetup` structs.

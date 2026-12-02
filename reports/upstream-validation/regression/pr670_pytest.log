@@ -1,0 +1,29 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/bin/python
+cachedir: .pytest_cache
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/user/hnhuang/upstream_validation_20261202/build_cuda
+configfile: setup.cfg
+plugins: benchmark-5.3.1, plt-1.1.1, mock-3.17.0, typeguard-4.6.1
+collecting ... collected 5 items
+
+tests/test_cuda_upstream_regressions.py::test_ported_v42_minimize_memory_on_global_evolution[L-INTEGRAL] PASSED [ 20%]
+tests/test_cuda_upstream_regressions.py::test_ported_v42_minimize_memory_on_global_evolution[E-INTEGRAL] PASSED [ 40%]
+tests/test_cuda_upstream_regressions.py::test_pr670_3d_minimize_memory_e_integral PASSED [ 60%]
+tests/test_cuda_upstream_regressions.py::test_pr670_3d_global_quantities_and_extrema[E-INTEGRAL] PASSED [ 80%]
+tests/test_cuda_upstream_regressions.py::test_pr670_3d_global_quantities_and_extrema[CONST-ION-EFF] PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_cuda_upstream_regressions.py::test_ported_v42_minimize_memory_on_global_evolution[L-INTEGRAL]
+tests/test_cuda_upstream_regressions.py::test_ported_v42_minimize_memory_on_global_evolution[L-INTEGRAL]
+tests/test_cuda_upstream_regressions.py::test_ported_v42_minimize_memory_on_global_evolution[E-INTEGRAL]
+tests/test_cuda_upstream_regressions.py::test_ported_v42_minimize_memory_on_global_evolution[E-INTEGRAL]
+tests/test_cuda_upstream_regressions.py::test_pr670_3d_minimize_memory_e_integral
+tests/test_cuda_upstream_regressions.py::test_pr670_3d_global_quantities_and_extrema[E-INTEGRAL]
+tests/test_cuda_upstream_regressions.py::test_pr670_3d_global_quantities_and_extrema[CONST-ION-EFF]
+  /home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+    v(inst, attr, value)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/user/hnhuang/upstream_validation_20261202/reports/regression/pr670_junit.xml -
+======================== 5 passed, 7 warnings in 32.36s ========================

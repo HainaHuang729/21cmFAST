@@ -1,0 +1,26 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/bin/python
+cachedir: .pytest_cache
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/user/hnhuang/upstream_validation_20261202/build_cuda
+configfile: setup.cfg
+plugins: benchmark-5.3.1, plt-1.1.1, mock-3.17.0, typeguard-4.6.1
+collecting ... collected 8 items
+
+tests/test_cuda_memory_residency.py::test_inplace_host_mutation_and_aba_pointer_reuse PASSED [ 12%]
+tests/test_cuda_memory_residency.py::test_rad_setup_reuse_after_cpu_mutation PASSED [ 25%]
+tests/test_cuda_memory_residency.py::test_parameter_sweeps_cpu_gpu_alternation_and_cleanup PASSED [ 37%]
+tests/test_cuda_memory_residency.py::test_cufft_plan_cache_eviction_and_layouts PASSED [ 50%]
+tests/test_cuda_memory_residency.py::test_registry_budget_eviction_and_correctness PASSED [ 62%]
+tests/test_cuda_memory_residency.py::test_low_vram_clean_fallback_and_no_crash PASSED [ 75%]
+tests/test_cuda_memory_residency.py::test_multiprocessing_spawn_workers PASSED [ 87%]
+tests/test_cuda_memory_residency.py::test_fork_after_cuda_init_behavior PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_cuda_memory_residency.py::test_fork_after_cuda_init_behavior
+  /usr/lib/python3.12/multiprocessing/popen_fork.py:66: DeprecationWarning: This process (pid=3923171) is multi-threaded, use of fork() may lead to deadlocks in the child.
+    self.pid = os.fork()
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+- generated xml file: /home/user/hnhuang/upstream_validation_20261202/reports/memory/residency_junit.xml -
+======================== 8 passed, 1 warning in 20.81s =========================

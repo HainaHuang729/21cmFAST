@@ -1,0 +1,52 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.3, pytest-9.2.0, pluggy-1.7.0 -- /home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/bin/python
+cachedir: .pytest_cache
+benchmark: 5.3.1 (defaults: timer=time.perf_counter disable_gc=False min_rounds=5 min_time=0.000005 max_time=1.0 calibration_precision=10 warmup=False warmup_iterations=100000)
+rootdir: /home/user/hnhuang/upstream_validation_20261202/build_cpu
+configfile: setup.cfg
+plugins: benchmark-5.3.1, plt-1.1.1, mock-3.17.0, typeguard-4.6.1
+collecting ... collected 32 items
+
+tests/test_cuda_phase2.py::test_phase2_stats_fields_exist_and_no_cupy PASSED [  3%]
+tests/test_cuda_phase2.py::test_cuda_brightness_temperature[False-1.0] SKIPPED [  6%]
+tests/test_cuda_phase2.py::test_cuda_brightness_temperature[True-1.0] SKIPPED [  9%]
+tests/test_cuda_phase2.py::test_cuda_brightness_temperature[True-1.5] SKIPPED [ 12%]
+tests/test_cuda_phase2.py::test_cuda_emissivity_fields_eulerian[E-INTEGRAL-True-False-False-False-False] SKIPPED [ 15%]
+tests/test_cuda_phase2.py::test_cuda_emissivity_fields_eulerian[CONST-ION-EFF-True-False-False-True-False] SKIPPED [ 18%]
+tests/test_cuda_phase2.py::test_cuda_emissivity_fields_eulerian[E-INTEGRAL-True-True-True-True-True] SKIPPED [ 21%]
+tests/test_cuda_phase2.py::test_cuda_radiation_and_spin_temp[True-False-False-False-False-1.0] SKIPPED [ 25%]
+tests/test_cuda_phase2.py::test_cuda_radiation_and_spin_temp[False-True-True-False-False-1.0] SKIPPED [ 28%]
+tests/test_cuda_phase2.py::test_cuda_radiation_and_spin_temp[True-True-True-True-True-1.5] SKIPPED [ 31%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[default-kwargs0] SKIPPED [ 34%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[const_eff-kwargs1] SKIPPED [ 37%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[sharp_k-kwargs2] SKIPPED [ 40%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[gaussian-kwargs3] SKIPPED [ 43%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[homo_recomb-kwargs4] SKIPPED [ 46%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[inhomo_cell-kwargs5] SKIPPED [ 50%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[inhomo_filt-kwargs6] SKIPPED [ 53%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[sphere-kwargs7] SKIPPED [ 56%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[photoncons_z-kwargs8] SKIPPED [ 59%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[min_mem-kwargs9] SKIPPED [ 62%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[noncubic-kwargs10] SKIPPED [ 65%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_variants[mcgs_fb_ts-kwargs11] SKIPPED [ 68%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_lagrangian_grids[False] SKIPPED [ 71%]
+tests/test_cuda_phase2.py::test_cuda_ionized_box_lagrangian_grids[True] SKIPPED [ 75%]
+tests/test_cuda_phase2.py::test_cuda_global_evolution_fallback_hii1 SKIPPED [ 78%]
+tests/test_cuda_phase2.py::test_cuda_coeval_lightcone_residency_and_cleanup[False] SKIPPED [ 81%]
+tests/test_cuda_phase2.py::test_cuda_coeval_lightcone_residency_and_cleanup[True] SKIPPED [ 84%]
+tests/test_photoncons.py::test_memory_accesss[no-photoncons] PASSED      [ 87%]
+tests/test_photoncons.py::test_memory_accesss[z-photoncons] PASSED       [ 90%]
+tests/test_photoncons.py::test_memory_accesss[alpha-photoncons] PASSED   [ 93%]
+tests/test_photoncons.py::test_memory_accesss[f-photoncons] PASSED       [ 96%]
+tests/test_photoncons.py::test_alpha_photoncons_scan_varies_alpha PASSED [100%]
+
+- generated xml file: /home/user/hnhuang/upstream_validation_20261202/reports/regression/photoncons_after_phase2_cpu_only.xml -
+=========================== short test summary info ============================
+SKIPPED [3] tests/test_cuda_phase2.py:161: Native CUDA runtime is not compiled or no CUDA device is available.
+SKIPPED [3] tests/test_cuda_phase2.py:233: Native CUDA runtime is not compiled or no CUDA device is available.
+SKIPPED [3] tests/test_cuda_phase2.py:347: Native CUDA runtime is not compiled or no CUDA device is available.
+SKIPPED [12] tests/test_cuda_phase2.py:509: Native CUDA runtime is not compiled or no CUDA device is available.
+SKIPPED [2] tests/test_cuda_phase2.py:619: Native CUDA runtime is not compiled or no CUDA device is available.
+SKIPPED [1] tests/test_cuda_phase2.py:658: Native CUDA runtime is not compiled or no CUDA device is available.
+SKIPPED [2] tests/test_cuda_phase2.py:686: Native CUDA runtime is not compiled or no CUDA device is available.
+======================== 6 passed, 26 skipped in 55.66s ========================
