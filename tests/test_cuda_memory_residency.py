@@ -481,80 +481,94 @@ def test_multiprocessing_spawn_workers(tmp_path: Path) -> None:
         assert r["ion_runs"] >= 1
 
 
-def _probe_then_fork_spawn_worker(tmp_dir: str, seed: int) -> dict[str, Any]:
-    """Run in a clean spawn child: call ONLY p21_cuda_is_available(), then fork()."""
-    # Delayed import inside worker keeps parent runtime state isolated cleanly.
-    import py21cmfast as p21_w
-    from py21cmfast.c_21cmfast import ffi as ffi_w, lib as lib_w
+def _probe_then_fork_spawn_worker(tmp_dir: str, seed: int, out_q: Any) -> None:
+    """Run in a clean non-daemonic spawn child: call ONLY p21_cuda_is_available(), then fork()."""
+    try:
+        # Delayed import inside worker keeps parent runtime state isolated cleanly.
+        import py21cmfast as p21_w
+        from py21cmfast.c_21cmfast import ffi as ffi_w, lib as lib_w
 
-    assert lib_w.p21_cuda_is_available() == 1
-    inputs_w = _make_small_inputs(seed=seed, dim=24, hii_dim=12, use_ts_fluct=False, recomb_model="none")
-    with p21_w.config.use(USE_CUDA=False, direc=f"{tmp_dir}/probe_cpu_ref"):
-        cpu_ic = p21_w.compute_initial_conditions(
-            inputs=inputs_w.evolve_input_structs(N_THREADS=1), regenerate=True, write=False
-        )
-        ref_hires = np.array(cpu_ic.hires_density, copy=True)
-
-    fctx = mp.get_context("fork")
-    q: Any = fctx.Queue()
-
-    def _child() -> None:
-        try:
-            avail = int(lib_w.p21_cuda_is_available())
-            lib_w.p21_cuda_reset_stats()
-            st_pre = ffi_w.new("P21CudaStats *")
-            lib_w.p21_cuda_get_stats(st_pre)
-            with p21_w.config.use(USE_CUDA=True, direc=f"{tmp_dir}/probe_fork_child"):
-                ic_c = p21_w.compute_initial_conditions(
-                    inputs=inputs_w.evolve_input_structs(N_THREADS=1),
-                    regenerate=True,
-                    write=False,
-                )
-                child_hires = np.array(ic_c.hires_density, copy=True)
-            st_post = ffi_w.new("P21CudaStats *")
-            lib_w.p21_cuda_get_stats(st_post)
-            del ic_c
-            gc.collect()
-            max_diff = float(np.max(np.abs(child_hires - ref_hires)))
-            q.put(
-                (
-                    "ok",
-                    {
-                        "avail": avail,
-                        "dev_pre": int(st_pre.device_id),
-                        "ic_runs_post": int(st_post.ic_runs),
-                        "finite": bool(np.all(np.isfinite(child_hires))),
-                        "max_diff": max_diff,
-                    },
-                )
+        assert lib_w.p21_cuda_is_available() == 1
+        inputs_w = _make_small_inputs(seed=seed, dim=24, hii_dim=12, use_ts_fluct=False, recomb_model="none")
+        with p21_w.config.use(USE_CUDA=False, direc=f"{tmp_dir}/probe_cpu_ref"):
+            cpu_ic = p21_w.compute_initial_conditions(
+                inputs=inputs_w.evolve_input_structs(N_THREADS=1), regenerate=True, write=False
             )
-        except BaseException as exc:  # noqa: BLE001
-            q.put(("exc", repr(exc)))
+            ref_hires = np.array(cpu_ic.hires_density, copy=True)
 
-    proc = fctx.Process(target=_child)
-    proc.start()
-    proc.join(timeout=30)
-    if proc.is_alive():
-        proc.kill()
-        proc.join(timeout=5)
-    assert proc.exitcode == 0, f"Probe-fork child crashed/timed out with exitcode={proc.exitcode}"
-    status, payload = q.get(timeout=5)
-    assert status == "ok", f"Probe-fork child raised: {payload}"
-    assert payload["avail"] == 0
-    assert payload["dev_pre"] == -1
-    assert payload["ic_runs_post"] == 0
-    assert payload["finite"] is True
-    assert payload["max_diff"] < 1e-6
-    return payload
+        fctx = mp.get_context("fork")
+        q: Any = fctx.Queue()
+
+        def _child() -> None:
+            try:
+                avail = int(lib_w.p21_cuda_is_available())
+                lib_w.p21_cuda_reset_stats()
+                st_pre = ffi_w.new("P21CudaStats *")
+                lib_w.p21_cuda_get_stats(st_pre)
+                with p21_w.config.use(USE_CUDA=True, direc=f"{tmp_dir}/probe_fork_child"):
+                    ic_c = p21_w.compute_initial_conditions(
+                        inputs=inputs_w.evolve_input_structs(N_THREADS=1),
+                        regenerate=True,
+                        write=False,
+                    )
+                    child_hires = np.array(ic_c.hires_density, copy=True)
+                st_post = ffi_w.new("P21CudaStats *")
+                lib_w.p21_cuda_get_stats(st_post)
+                del ic_c
+                gc.collect()
+                max_diff = float(np.max(np.abs(child_hires - ref_hires)))
+                q.put(
+                    (
+                        "ok",
+                        {
+                            "avail": avail,
+                            "dev_pre": int(st_pre.device_id),
+                            "ic_runs_post": int(st_post.ic_runs),
+                            "finite": bool(np.all(np.isfinite(child_hires))),
+                            "max_diff": max_diff,
+                        },
+                    )
+                )
+            except BaseException as exc:  # noqa: BLE001
+                q.put(("exc", repr(exc)))
+
+        proc = fctx.Process(target=_child)
+        proc.start()
+        proc.join(timeout=30)
+        if proc.is_alive():
+            proc.kill()
+            proc.join(timeout=5)
+        assert proc.exitcode == 0, f"Probe-fork child crashed/timed out with exitcode={proc.exitcode}"
+        status, payload = q.get(timeout=5)
+        assert status == "ok", f"Probe-fork child raised: {payload}"
+        assert payload["avail"] == 0
+        assert payload["dev_pre"] == -1
+        assert payload["ic_runs_post"] == 0
+        assert payload["finite"] is True
+        assert payload["max_diff"] < 1e-6
+        out_q.put(("ok", payload))
+    except BaseException as exc:  # noqa: BLE001
+        out_q.put(("exc", repr(exc)))
 
 
 @requires_cuda_runtime
 def test_fork_after_cuda_init_behavior(tmp_path: Path) -> None:
     """Audit fork() after availability probe, full parent CUDA init, and p21_cuda_cleanup()."""
-    # Scenario A: fork after ONLY p21_cuda_is_available() probe in a clean spawn worker
+    # Scenario A: fork after ONLY p21_cuda_is_available() probe in a clean non-daemonic spawn worker
     sctx = mp.get_context("spawn")
-    with sctx.Pool(processes=1) as spool:
-        probe_res = spool.apply(_probe_then_fork_spawn_worker, (str(tmp_path / "probe_spawn"), 4799))
+    sq: Any = sctx.Queue()
+    sp = sctx.Process(
+        target=_probe_then_fork_spawn_worker,
+        args=(str(tmp_path / "probe_spawn"), 4799, sq),
+    )
+    sp.start()
+    sp.join(timeout=60)
+    if sp.is_alive():
+        sp.kill()
+        sp.join(timeout=5)
+    assert sp.exitcode == 0, f"Spawn probe-parent exited with {sp.exitcode}"
+    s_stat, probe_res = sq.get(timeout=5)
+    assert s_stat == "ok", f"Spawn probe-parent failed: {probe_res}"
     assert probe_res["avail"] == 0 and probe_res["ic_runs_post"] == 0
 
     # Prepare deterministic CPU references in parent before parent CUDA init
