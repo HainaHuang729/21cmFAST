@@ -1,0 +1,15 @@
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=48, BOX_LEN=150.0, resolution=3.125 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/coeval.py:1037: UserWarning: You have turned off caching for the perturbed halo fields, but are evolving them across multiple redshifts. This will result in very high memory usage
+  halofield_list = evolve_halos(
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_masses' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'star_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'sfr_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'xray_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_coords' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+SOAK_DONE wrote /home/user/hnhuang/upstream_validation_20261202/reports/memory/soak_100_iters_final.json summary={"peak_vram_used_MiB": 3485.9375, "peak_pool_used_high_MiB": 2180.2628211975098, "peak_pool_reserved_high_MiB": 2304.0, "max_active_pool_used_between_cleanups_MiB": 2170.9596557617188, "final_after_cleanup_pool_used_bytes": 0, "final_after_cleanup_pool_reserved_bytes": 0, "final_after_cleanup_vram_delta_bytes": 943718400, "final_rss_growth_MiB": 8.17578125, "total_alloc_calls": 25238, "total_free_calls": 25238, "pre_cleanup_alloc_minus_free": 176, "post_cleanup_alloc_minus_free": 0}

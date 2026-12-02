@@ -1,39 +1,26 @@
-# Progress Update for Issue #1: Comprehensive Upstream Pre-Integration Validation
+# Upstream Validation Review Update (`validation/upstream-v432`, Code SHA `9eea7732`)
 
-Completed end-to-end validation of `cuda-native-v432` (`4d0ac62`) against `v4.3.2` (`e4bd43b`) and upstream `gpu-build-v4` (`6e749b5`) / PR #622 / PR #670 (`f303ad38`) on `phy-gpus` (RTX A6000 48 GiB `sm_86`, CUDA `12.6`, GCC `13.3.0`, Threadripper PRO 5975WX). All artifacts live under `reports/upstream-validation/` on branch `validation/upstream-v432`.
+Targeted review fixes, P0 fork-safety & cache hardenings, Philox smoke tests, stricter regression assertions, final-SHA re-verification, and an expanded **Stage-2 `N = 512` seed `CHMF-SAMPLER` ensemble** have been completed on `validation/upstream-v432` (while leaving `cuda-native-v432` untouched at `4d0ac62`).
 
-## Key Results
+## Commit Provenance & Status Summary
 
-1. **P0 Regressions & PR #670 Historical Failures (`PASS`)**:
-   - **3-config test matrix** (`test_global_evolution.py`, `test_cuda_phase{1,2,3}.py`, `test_photoncons.py`): CPU-only build `21 passed, 86 skipped, 1 xfailed`; CUDA build w/ GPU disabled `107 passed, 1 xfailed`; CUDA build w/ GPU enabled `107 passed, 1 xfailed` (pre-patch; post-patch `test_cuda_phase2.py` `27/27` passed on `--fmad=false` and `89/89` Phase 1–3 tests passed on `--fmad=true`).
-   - **`test_photoncons.py` isolation**: All 6 standalone and post-Phase-2 runs passed (`0` failures; `32/32` combined on `cuda_on`).
-   - **PR #670 scenarios**: Ported `v4.2` `test_minimize_memory_on_global_evolution` (`L-INTEGRAL`, `E-INTEGRAL`) passed (`0.0 mK` diff; `HII_DIM=1` falls back to CPU by design). True 3D GPU-dispatched `48/16` & `96/32` checks passed (`5/5` in `test_cuda_upstream_regressions.py`): at `96/32`, `lowres_density_corr = 0.9999999999999761`, global $T_{21}$ extrema matched **exactly** for both `E-INTEGRAL` (`max_abs = 0.00155 mK`) and `CONST-ION-EFF` (`max_abs = 0.00254 mK`), voxel $T_{21}$ rel RMS `<= 2.55e-5`, and `MINIMIZE_MEMORY` True vs False delta `= 0.0 mK`.
+- **Code + Tests Final Commit**: `9eea7732dceddb88306d85f64127f44fd8d949c0` (C/CUDA fixes in `ba4efef7`; test fixes in `8573a1ff` & `9eea7732`).
+- **Stage-2 `N = 512` Ensemble Commit**: `8573a1ffa0b109fe3cba881947ca5807ad703ddb` (identical `src/py21cmfast/src/cuda/*` and `devel/run_chmf_ensemble_validation.py` as `9eea7732`).
 
-2. **Philox4x32-10 RNG (`P21PhiloxRng` in `cuda_sampler.cu`) (`PASS`)**:
-   - **3/3 official Random123 KATs** and **1,000 randomized KATs** matched bitwise (`0` mismatches).
-   - Bitwise invariant across launch geometries (`32..1024`), clean 56-bit counter carry & wraparound preserving 8-bit `substream` (`0..255`; `256` wraps to `0`) and 64-bit `stream_id`.
-   - Passed Uniform ($10^7$), Gaussian + extreme tail ($a \in [0, 6]$), and Poisson ($\lambda \in [0, 10^6]$ across Knuth/PTRS threshold $\lambda=30$) tests plus all 4 count/emit halo sampler methods.
+| Scope | Commit SHA | Verdict | Details |
+| --- | --- | --- | --- |
+| 3-Config 8-File P0 Matrix (`--fmad=false`) | `9eea7732` | **PASS** | `cpu_only`: `23/100/1`; `cuda_disabled`: `123/1`; `cuda_enabled`: `123/1` |
+| GPU Kernel Dispatch Audit | `9eea7732` | **PASS** | `0` GPU runs when disabled; full `ic/perturb/spin_temp/ion/sampler/dexm` counts when enabled |
+| `P21PhiloxRng` KAT, Streams & Smoke Tests | `9eea7732` | **PASS** | Direct verbatim extraction from `cuda_sampler.cu` (`SHA256: edd5905dfc...`), `overall_status: PASS` |
+| 100-Iter Soak & 4-Tool `compute-sanitizer` | `9eea7732` | **PASS** | `25,238 == 25,238`, `post_cleanup_alloc_minus_free=0`; `0` errors/leaks/hazards across all 4 sanitizer tools |
+| Key Benchmarks (`e192,e384,l192,dexm96,chmf96` on `a1`) | `9eea7732` | **PASS** | `2.42x–3.28x` vs best CPU (`3.00x–3.58x` vs matched `t8`) |
+| Stage-2 `N=512` `cuda_default` (`GSL`) vs `cpu_gsl` | `8573a1ff` | **PASS** | `18/18` HMF bins pass `±3.0%` CI, plus mean & redshift-resolved globals, bulk halos, $\Delta^2_{21}$ (`3.29x` speedup) |
+| Stage-2 `N=512` `cuda_fast_philox` vs `cpu_gsl` | `8573a1ff` | **PARTIAL PASS / HMF TAIL INCONCLUSIVE** | All mean & 5-node `z`-resolved globals, bulk halos, $\Delta^2_{21}$, and `16/18` HMF bins pass (`4.12x` speedup); `prog [10.25,10.50)` **INCONCLUSIVE** (`+1.264%`, `CI=[-1.090%, +3.687%]`); `desc [10.75,11.00)` **FAILS** `±3%` CI (`-3.407%`, `CI=[-5.908%, -0.823%]`) |
+| ADACS PR #670 Isolated Build / CHPC | `9eea7732` | **BLOCKED** | Missing `meson`/`ninja`/`cmake`/`nanobind` on `phy-gpus`; CHPC login FS error |
+| `e768`, `mcg192`, FMA ablation, Fingerprint | `4bc40215` | **NOT RUN on `9eea7732`** | Retained with `4bc40215` attribution; Stage-3 `N=1024` & Windows `NOT RUN` |
 
-3. **CHMF-SAMPLER Ensemble (`N = 32 / 64 / 128` seeds) (`PASS`, HMF tail CI caveat noted)**:
-   - At $N=128$ ($96^3/32^3$, `HALO_CATALOG_MEM_FACTOR=1.6`): `cuda_fast_philox` achieved **`4.76x` median speedup** (`1.813s` vs `8.628s` CPU GSL) and `cuda_default` **`3.72x`** (`2.320s`) within `2.47 GiB` VRAM.
-   - Global $T_{21}$ (`95% CI [-0.058, +0.172] mK`, $|d|=0.081$), $x_{\mathrm{HI}}$ (`[-0.00011, +0.00013]`), $T_s$ (`[-0.12%, +0.12%]`), `sfrd_acg` (`[-0.52%, +0.22%]`), $n_{\mathrm{halo}}$ & $M_{\mathrm{tot}}/V$ (`max |CI| <= 0.092%`), and $\Delta^2_{21}(k \in [0.1, 1.0])$ (`med 0.41%`, `max 2.24%`) all met pre-registered `protocol.md` criteria. Sparse high-mass HMF tail bins (`~27 halos/box`) had mean diffs `<= 1.88%` with Poisson CIs up to `±6.82%`.
+## Architecture & Review Hardening Notes
 
-4. **Memory Safety, Bug Fixes & Compute Sanitizer (`PASS`)**:
-   - **Found & fixed 2 real C/CUDA bugs**:
-     1. `cuda_runtime.cu`: A child `fork()`ed after parent CUDA initialization hit `cuda_rng.cu:508: initialization error` and deadlocked. Added `g_init_pid` / `g_fork_disabled` so forked children cleanly disable CUDA and fall back to CPU (note: `N_THREADS > 1` OpenMP after multi-threaded parent calls still deadlocks GCC `libgomp`, so `spawn` is required for multi-threaded pools).
-     2. `cuda_radiation.cu`: `DeviceRadSetupCache` keyed only by pointer `m_xHII_low_box` without content validation. Exported `p21_hash_host_bytes` and added full buffer/table hashing for `RadiationFieldsSetup`.
-   - `test_cuda_memory_residency.py`: **8/8 passed** (with `N_THREADS=1` in the `fork` child test).
-   - **100-iter soak** (`a2`): `25,238` allocs == `25,238` frees (`post_cleanup_alloc_minus_free = 0`), `pool_used = 0`, `pool_reserved = 0`, `0.0 MiB` VRAM/RSS drift from iter 50 to 100 after cleanup.
-   - **CUDA `compute-sanitizer`**: `0` errors in `memcheck --leak-check full` (`0 bytes leaked`), `initcheck`, `synccheck`, and `racecheck` (`0 hazards`).
-
-5. **Pinned `a4` Benchmarks, FMA Ablation & ADACS Build**:
-   - `e_integral_192`: `6.862s` CUDA vs `17.363s` best CPU `t16` (**2.53x**; vs `81.98s` `t1` = 11.95x).
-   - `e_integral_384`: `23.835s` CUDA vs `66.524s` best CPU `t16` (**2.79x**; lightcone `3.52x`).
-   - `e_integral_768` (10-node lightcone): `94.743s` CUDA (`21.6 GiB` VRAM) vs `590.890s` CPU `t32` (**6.24x** total / **10.98x** lightcone; GPU IC is `3.3x` slower at `768^3` due to host PRNG + H2D/D2H).
-   - `l_integral_192`: `3.285s` vs `6.373s` (`t16`, **1.94x**); `dexm_esf_96`: `0.864s` vs `2.778s` (`t8`, **3.22x**); `chmf_sampler_96`: `1.750s` (Philox) vs `4.742s` (`t16`, **2.71x**).
-   - `mcg_minihalos_192`: `28.314s` (`cuda_t8`) vs `33.338s` (`cpu_t8`, `1.18x`) vs `20.346s` (`cpu_t16`, `0.72x`), highlighting hybrid CPU/GPU thread sensitivity on host-remaining MCG/CLASS work.
-   - **FMA Ablation (`--fmad=false` vs `--fmad=true`)**: Runtime within `0.4%` (`23.515s` vs `23.421s` at `384^3`), identical global $T_{21}$ extrema, comparable accuracy (`7.77e-5` vs `7.98e-5` voxel rel RMS).
-   - **ADACS PR #670 Isolated Build**: **BLOCKED** on `phy-gpus` due to missing `meson`, `ninja`, `cmake`, and `nanobind`.
-
-## Next Suggested Action
-- Cherry-pick the `cuda_runtime.cu` / `cuda_radiation.cu` fixes and new test/validation modules onto `cuda-native-v432`, and open an upstream Draft PR structured around the staged Meson/nanobind porting roadmap in `reports/upstream-validation/portability.md`.
+1. **Fork Safety (`cuda_runtime.cu`, `cuda_mempool.cu`, `cuda_radiation.cu`)**: Uses `pthread_atfork` + POSIX `pthread_mutex_t` and lock-free atomic PID/fork detection *before* locking `g_runtime_mu` across all entry points, recording PID prior to the first `cudaGetDeviceCount` call (covering probe-only, partial init fail, full init, post-cleanup fork, and child `Array` finalizers). **`multiprocessing` `"spawn"` is recommended**; arbitrary multi-threaded `fork()` and `libgomp` `N_THREADS>1` post-fork deadlocks are **not** supported or fixed.
+2. **`RadiationFieldsSetup` Cache (`cuda_radiation.cu`, `cuda_api.h`)**: Validates all 9 host pointers, hashes exact active byte ranges (`(x_int_NXHII-1)` for `inverse_diff` and `freq_int_*_tbl_diff`), invalidates all 9 pointers, holds `g_rad_mu` across lookup+upload+emplace, and explicitly documents that **concurrent in-process simulations across host threads are not supported**.
+3. **Philox Counter & Substream Audit (`cuda_sampler.cu`)**: Documents the 56-bit block counter + 8-bit `substream` (`0..255`, masked `& 0xFFU`) + 64-bit `stream_id` layout and enforces `{0, 1}` production substreams via `static_assert`.

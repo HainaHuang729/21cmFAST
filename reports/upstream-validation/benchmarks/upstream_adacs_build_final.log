@@ -1,0 +1,8 @@
+=== ADACS dependency re-check 2026-12-02T15:04:37+08:00 ===
+meson: MISSING
+ninja: MISSING
+cmake: MISSING
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+ModuleNotFoundError: No module named 'nanobind'
+nanobind: MISSING

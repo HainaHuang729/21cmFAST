@@ -1,0 +1,22 @@
+SHARD 3 (384:512) on a8 GPU 0: NVIDIA RTX A6000 (UUID: GPU-96806e0e-de57-66ab-ba14-797a416e0a2e)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/coeval.py:1037: UserWarning: You have turned off caching for the perturbed halo fields, but are evolving them across multiple redshifts. This will result in very high memory usage
+  halofield_list = evolve_halos(
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_masses' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'star_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'sfr_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'xray_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_coords' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+[ENSEMBLE shard 384:512] completed 16/128 seeds
+[ENSEMBLE shard 384:512] completed 32/128 seeds
+[ENSEMBLE shard 384:512] completed 48/128 seeds
+[ENSEMBLE shard 384:512] completed 64/128 seeds
+[ENSEMBLE shard 384:512] completed 80/128 seeds
+[ENSEMBLE shard 384:512] completed 96/128 seeds
+[ENSEMBLE shard 384:512] completed 112/128 seeds
+[ENSEMBLE shard 384:512] completed 128/128 seeds
+ENSEMBLE_DONE N=128 code_sha=8573a1ffa0b109fe3cba881947ca5807ad703ddb wrote /home/user/hnhuang/upstream_validation_20261202/reports/ensemble/shards_512/shard_3.json

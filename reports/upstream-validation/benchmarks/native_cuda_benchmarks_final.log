@@ -1,0 +1,42 @@
+[BENCH] Starting e192...
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: Resolution is likely too low for accurate evolved density fields. It is recommended that you either increase the resolution (DIM/BOX_LEN) or set the EVOLVE_DENSITY_LINEARLY flag to True. Got DIM=192, BOX_LEN=200.0, resolution=1.0416666666666667 Mpc Mpc.
+  v(inst, attr, value)
+/home/user/hnhuang/ps_v432_perturb/venv/lib/python3.12/site-packages/attr/_make.py:3323: UserWarning: You are setting R_BUBBLE_MAX != 50 when RECOMB_MODEL != 'none'. This is non-standard (but allowed), and usually occurs upon manual update of RECOMB_MODEL or R_BUBBLE_MAX
+  v(inst, attr, value)
+  e192.cuda_t2: median total = 7.173s
+  e192.cuda_t8: median total = 7.104s
+  e192.cpu_t1: median total = 83.076s
+  e192.cpu_t8: median total = 21.321s
+  e192.cpu_t16: median total = 17.216s
+  e192.cpu_t32: median total = 32.648s
+[BENCH] Starting e384...
+  e384.cuda_t8: median total = 24.960s
+  e384.cpu_t8: median total = 89.394s
+  e384.cpu_t16: median total = 66.765s
+  e384.cpu_t32: median total = 73.525s
+[BENCH] Starting l192...
+  l192.cuda_t8: median total = 3.320s
+  l192.cpu_t8: median total = 7.151s
+  l192.cpu_t16: median total = 7.353s
+[BENCH] Starting dexm96...
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/coeval.py:1037: UserWarning: You have turned off caching for the perturbed halo fields, but are evolving them across multiple redshifts. This will result in very high memory usage
+  halofield_list = evolve_halos(
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_masses' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'star_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'sfr_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'xray_rng' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/outputs.py:346: UserWarning: Trying to purge array 'halo_coords' from memory that hasn't been stored! Use force=True if you meant to do this.
+  self._remove_array(k, force=force)
+  dexm96.cuda_t8: median total = 0.871s
+  dexm96.cpu_t8: median total = 2.861s
+  dexm96.cpu_t16: median total = 3.050s
+[BENCH] Starting chmf96...
+  chmf96.cuda_gsl_t8: median total = 2.051s
+  chmf96.cuda_philox_t8: median total = 1.773s
+  chmf96.cpu_t8: median total = 5.811s
+  chmf96.cpu_t16: median total = 5.032s
+BENCHMARKS_DONE wrote /home/user/hnhuang/upstream_validation_20261202/reports/benchmarks/native_cuda_benchmarks_final.json

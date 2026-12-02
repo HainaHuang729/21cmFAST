@@ -37,13 +37,14 @@ Full raw JSON telemetry, JUnit XMLs, logs, and component assessments are indexed
 
 ## Validation Summary (RTX A6000 48 GiB `sm_86`, CUDA 12.6, Threadripper PRO 5975WX)
 
-### 1. Functional Regressions & Historical PR #670 Scenarios
-- **Final Post-Hardening 3-Config P0 Matrix** (`test_global_evolution.py`, `test_cuda_phase{1,2,3}.py`, `test_photoncons.py`, `test_cuda_upstream_regressions.py`, `test_cuda_philox_rng.py`, `test_cuda_memory_residency.py`):
-  - CPU-only build (`USE_CUDA=0`, `P21_USE_CUDA=0`): `23 passed, 98 skipped, 1 xfailed` (`90.04s`; pre-patch 5-file baseline `21 passed, 86 skipped, 1 xfailed`).
-  - CUDA build (`--fmad=false`) with GPU disabled (`P21_USE_CUDA=0`): `121 passed, 1 xfailed` (`414.35s`; pre-patch 5-file baseline `107 passed, 1 xfailed`).
-  - CUDA build (`--fmad=false`) with GPU enabled (`P21_USE_CUDA=1`): `121 passed, 1 xfailed` (`395.29s`; pre-patch 5-file baseline `107 passed, 1 xfailed`; `--fmad=true` Phase 1–3 passed `89/89`).
-- **`test_photoncons.py` Isolation**: All 6 standalone and post-Phase-2 runs across `cpu_only`, `cuda_off`, and `cuda_on` exited cleanly (`32/32` combined on `cuda_on`).
-- **PR #670 Failure Scenarios** (`tests/test_cuda_upstream_regressions.py` 5/5 passed; `devel/run_pr670_regressions.py`):
+### 1. Functional Regressions & Historical PR #670 Scenarios (`9eea7732`)
+- **Final 3-Config 8-File P0 Matrix** (`test_global_evolution.py`, `test_cuda_phase{1,2,3}.py`, `test_photoncons.py`, `test_cuda_upstream_regressions.py`, `test_cuda_philox_rng.py`, `test_cuda_memory_residency.py`, default `--fmad=false`):
+  - CPU-only build (`USE_CUDA=0`, `P21_USE_CUDA=0`): `23 passed, 100 skipped, 1 xfailed` (`90.39s`).
+  - CUDA build with GPU disabled (`P21_USE_CUDA=0`): `123 passed, 1 xfailed` (`427.73s`).
+  - CUDA build with GPU enabled (`P21_USE_CUDA=1`): `123 passed, 1 xfailed` (`404.62s`; `--fmad=true` Phase 1–3 passed `89/89` on `4bc40215`).
+- **GPU Dispatch Telemetry** (`gpu_dispatch_audit_final.json`): Confirms `0` GPU calls when disabled and real GPU kernel execution (`ic_runs`, `spin_temp_runs`, `ionization_runs`, `halo_sampler_runs`, `halo_dexm_runs`) when enabled.
+- **`test_photoncons.py` Isolation**: All 6 standalone and post-Phase-2 runs (`4d0ac62`) plus all 3 `final_*` matrix runs (`9eea7732`) passed cleanly.
+- **PR #670 Failure Scenarios** (`tests/test_cuda_upstream_regressions.py` with strict `rtol=0.0, atol=0.1` and aligned finite `k`-bins > 0; `devel/run_pr670_regressions.py` on `4d0ac62`):
   - Ported `v4.2` `test_minimize_memory_on_global_evolution` (`HII_DIM=1`, CPU fallback by design): `0.0 mK` diff.
   - True 3D GPU-dispatched `96^3 / 32^3` lightcones (`P21CudaStats`: `ic_runs=1, perturb_runs=24, radiation_update_runs=881, spin_temp_runs=24, ionization_runs=24`):
 
@@ -57,21 +58,21 @@ Full raw JSON telemetry, JUnit XMLs, logs, and component assessments are indexed
 - **Invariance & Carry**: Bitwise invariant across block sizes `32..1024`; clean 56-bit counter carry and $2^{56}$ wraparound preserving 8-bit `substream` (`0..255`, wrapping `256 -> 0`) and 64-bit `stream_id`.
 - **Distributions & Samplers**: Passed Uniform ($10^7$), Gaussian + extreme tails ($a \in [0, 6]$), Poisson ($\lambda \in [0, 10^6]$ across Knuth/PTRS threshold $\lambda=30$), and 2-pass count/emit reproducibility across all 4 `SAMPLE_METHOD`s.
 
-### 3. Expanded `CHMF-SAMPLER` Statistical Ensemble (32 / 64 / 128 Seeds)
-Fixed `96^3 / 32^3`, $L=84\text{ Mpc}$, `seeds = 81033..81160` (`HALO_CATALOG_MEM_FACTOR=1.6` host buffer headroom to avoid upstream `Stochasticity.c:914` per-thread allocation overflow seen at `seed=81033` Thread 7 without changing physics/RNG):
+### 3. Expanded `CHMF-SAMPLER` Statistical Ensemble (Stage 1 `N=128` & Stage 2 `N=512`)
+Fixed `96^3 / 32^3`, $L=84\text{ Mpc}$, `HALO_CATALOG_MEM_FACTOR=1.6` (host buffer headroom to avoid upstream `Stochasticity.c:914` overflow without changing physics/RNG), using paired-seed ratio-of-means bootstrap CIs (10,000 resamples) and an unchanged `±3.0%` HMF tolerance:
 
-- **Median Compute Time ($N=128$)**: `8.628s` (`cpu_gsl`) $\to$ `2.320s` (`cuda_default`, **3.72x**) $\to$ `1.813s` (`cuda_fast_philox`, **4.76x**, `2.47 GiB` peak VRAM).
-- **`cuda_fast_philox` vs `cpu_gsl` at $N=128$ (10,000 bootstrap resamples)**:
-  - Global $T_{21}$: `95% CI = [-0.058, +0.172] mK` (`|d|=0.081`); $x_{\mathrm{HI}}$: `[-0.00011, +0.00013]` (`|d|=0.006`); $T_s$: `[-0.12%, +0.12%]` (`|d|=0.005`); `sfrd_acg`: `[-0.52%, +0.22%]`; $n_{\mathrm{halo}}$ & $M_{\mathrm{tot}}/V$: max `|CI| <= 0.092%`; $\Delta^2_{21}(k \in [0.1, 1.0])$ median rel diff `0.411%` (max `2.242%`). All meet our pre-registered thresholds (`ensemble/protocol.md`).
-  - HMF bins ($\ge 20$ mean halos/box): `14/18` bins meet $\pm 3.0\%$ 95% bootstrap CI; `4` sparse high-mass exponential-tail bins fail the $\pm 3.0\%$ CI width criterion in `cuda_fast_philox` (`z=9.5` `[10.50,10.75)` `[-2.32%,+3.14%]` & `[10.75,11.00)` `[-6.82%,+4.24%]`; `z=11.5` `[10.00,10.25)` `[-0.26%,+4.02%]` & `[10.25,10.50)` `[-3.80%,+5.79%]`) as do `3/18` in deterministic `cuda_default` due to Poisson sample variance at low halo counts (~27 halos/box), while all point-estimate mean differences remain $\le 1.88\%$ (`d <= 0.145`).
+- **Stage 2 `N = 512` (`seeds 81033..81544`, `8573a1ff` [C/CUDA = `9eea7732`])**:
+  - Median Compute Time: `7.352s` (`cpu_gsl`) $\to$ `2.231s` (`cuda_default`, **`3.29x`**) $\to$ `1.786s` (`cuda_fast_philox`, **`4.12x`**, `1.41 GiB` VRAM).
+  - **`cuda_default_vs_cpu_gsl`**: **`PASS`** — `18/18` HMF bins pass `±3.0%` 95% CI, plus all mean & redshift-resolved globals, bulk halos, and $\Delta^2_{21}$.
+  - **`cuda_fast_philox_vs_cpu_gsl`**: **`PARTIAL PASS / HMF TAIL INCONCLUSIVE`** — all ensemble-mean and all 5-node redshift-resolved globals ($T_{21}, x_{\mathrm{HI}}, T_s, \mathrm{SFRD}$, max `|CI| <= 0.389%`), bulk halos, $\Delta^2_{21}(k\in[0.1,1.0])$ (`med 0.246%`, `max 1.159%`), and `16/18` HMF bins pass; `prog [10.25, 10.50)` is `INCONCLUSIVE` (`+1.264%`, `CI=[-1.090%, +3.687%]`) and `desc [10.75, 11.00)` (`21.8` halos/box) **fails** `±3.0%` (`-3.407%`, `CI=[-5.908%, -0.823%]`, `d=-0.125`).
 
-### 4. Memory Safety, Sanitizer Verification & FMA Ablation
-- **CUDA `compute-sanitizer` (CUDA 12.6)**: 4-tool sweep (`memcheck --leak-check full`, `initcheck`, `synccheck`, `racecheck`) clean (`0 errors`, `0 bytes leaked`, `0 hazards`), and final post-hardening `memcheck --leak-check full` re-verified `0 errors` and `0 bytes leaked in 0 allocations`.
-- **100-Iteration Alternating Soak**: `25,238` allocs == `25,238` frees (`post_cleanup_alloc_minus_free = 0`), `pool_used = pool_reserved = 0` after `p21_cuda_cleanup()`, `0.0 MiB` VRAM/RSS drift between iterations 50 and 100.
-- **Residency & Hardening Fixes Included**:
-  - `cuda_radiation.cu`: Added full content-hash checks (`p21_hash_host_bytes`) to `DeviceRadSetupCache` to catch in-place host mutations of reused `RadiationFieldsSetup` structs.
-  - `cuda_runtime.cu`: Added `g_init_pid` / `g_fork_disabled` so child processes `fork()`ed after parent CUDA init safely fall back to CPU without touching inherited CUDA driver handles (`test_cuda_memory_residency.py` `8/8` passed; multi-threaded `N_THREADS>1` pools should use `spawn` to avoid GCC `libgomp` post-fork deadlocks).
-- **FMA Ablation (`--fmad=false` vs `--fmad=true`)**: `384^3` runtime differed by `0.4%` (`23.515s` vs `23.421s`), all `89/89` Phase 1–3 tests passed under `--fmad=true`, and global $T_{21}$ extrema matched CPU identically in both builds.
+### 4. Memory Safety, Sanitizer Verification & FMA Ablation (`9eea7732`)
+- **CUDA `compute-sanitizer` (CUDA 12.6, `sanitizer_summary_final.json`)**: `memcheck --leak-check full` (`0 errors`, `0 bytes leaked in 0 allocations`), `initcheck` (`0 errors`), `synccheck` (`0 errors`), `racecheck` (`0 hazards`).
+- **100-Iteration Alternating Soak (`soak_100_iters_final.json`)**: `25,238` allocs == `25,238` frees (`post_cleanup_alloc_minus_free = 0`), `pool_used = pool_reserved = 0` after `p21_cuda_cleanup()`.
+- **Residency & Process Hardening**:
+  - `cuda_radiation.cu` / `cuda_api.h`: Validates all 9 `RadiationFieldsSetup` host arrays, hashes exact active byte ranges, holds `g_rad_mu` across lookup+upload+emplace, and explicitly documents single-simulation-per-process concurrency constraints.
+  - `cuda_runtime.cu` / `cuda_mempool.cu`: `pthread_atfork` + POSIX mutex + lock-free PID/fork checks before locking `g_runtime_mu`, recording PID prior to the first `cudaGetDeviceCount` (verified on probe-only `fork()`, full-init `fork()` + `gc.collect()` + parent GPU recovery, and post-cleanup `fork()`). Recommends `spawn`; GCC `libgomp` `N_THREADS>1` post-fork deadlocks are not fixed.
+- **FMA Ablation (`4bc40215`)**: `--fmad=true` changed `384^3` runtime by `0.4%` (`23.515s` vs `23.421s`), all `89/89` Phase 1–3 tests passed, and global $T_{21}$ extrema matched CPU identically.
 
 ### 5. Single-Node Multi-Thread CPU vs. CUDA Benchmarks (Pinned Node `a4`)
 Measured against optimal multi-threaded CPU baselines (`N_THREADS` tuned up to 32 on 32-core Threadripper PRO 5975WX vs. 1× RTX A6000 48 GiB; direct ADACS PR #670 comparison on the same node was **BLOCKED** due to missing `meson`/`ninja`/`cmake`/`nanobind`):

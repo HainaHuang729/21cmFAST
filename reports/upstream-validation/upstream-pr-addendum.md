@@ -1,71 +1,41 @@
 # Upstream Draft PR Technical Addendum: Empirical Validation & Component Assessment
 
-This addendum summarizes independent validation of the `cuda-native-v432` GPU modules on `21cmFAST v4.3.2` (`e4bd43b`) and evaluates component portability for upstream `21cmFAST` (`Meson + nanobind` architecture). Full reproducible logs, JSON telemetry, and pytest JUnit XMLs are stored under `reports/upstream-validation/`.
+This addendum summarizes independent validation of the `cuda-native-v432` GPU modules on `21cmFAST v4.3.2` (`e4bd43b`) and evaluates component portability for upstream `21cmFAST` (`Meson + nanobind` architecture). Full reproducible logs, JSON telemetry, and pytest JUnit XMLs live under `reports/upstream-validation/` on branch `validation/upstream-v432` (code+tests verified at `9eea7732`; Stage-2 `N = 512` ensemble run at `8573a1ff` with identical C/CUDA sources; large-box/FMA probes retained from `4bc40215`).
 
-> **Build System Clarification**: We do **not** propose replacing upstream's Meson + nanobind build system with CFFI (`build_cffi.py`). All recommendations below assume porting self-contained C/CUDA subsystems (`cuda_api.h` boundary + `.cu` kernels) incrementally into upstream's `meson.build` targets while preserving Meson + nanobind. Direct benchmark comparison against ADACS PR #670 (`f303ad38`) on the test cluster (`phy-gpus`) was **BLOCKED** because `meson`, `ninja`, `cmake`, and `nanobind` were unavailable in that environment (`upstream_adacs_build.log`).
-
----
-
-## 1. Resolution of Historical PR #670 Regressions
-
-Tested on NVIDIA RTX A6000 48 GiB (`sm_86`, CUDA `12.6`, Threadripper PRO 5975WX) with `P21CudaStats` counters confirming full GPU dispatch (no silent CPU fallback on 3D boxes):
-
-| Regression Scenario | Config | Lowres Density Corr | Global $T_{21}$ Max Abs Diff | Global $T_{21}$ Extrema Match | Voxel $T_{21}$ Rel RMS | $\Delta^2_{21}(k)$ Max Rel Diff |
-| --- | --- | --- | --- | --- | --- | --- |
-| `E-INTEGRAL` (3D Lightcone) | `96^3 / 32^3` | `0.999999999999976` | `0.00155 mK` | **Exact** (`maxima z=[21.27, 8.55]`, `minima z=[13.03, 6.02]`) | `1.68e-5` | `9.88e-5` |
-| `CONST-ION-EFF` (3D Lightcone) | `96^3 / 32^3` | `0.999999999999976` | `0.00254 mK` | **Exact** (`maxima z=[23.05, 11.03]`, `minima z=[16.68, 7.19]`) | `2.55e-5` | `1.08e-4` |
-| `E-INTEGRAL` `MINIMIZE_MEMORY` (`True` vs `False`) | `96^3 / 32^3` | — | `0.00000 mK` | **Exact** | `0.00` | — |
-| `test_photoncons.py` (standalone & post-Phase-2) | 3 configs × 2 modes | — | — | **All 6 runs exited 0 (`32/32` CUDA on)** | — | — |
-
-*(Note: `v4.3.2` `run_global_evolution` sets `HII_DIM=1`, which intentionally executes on CPU; both the ported `v4.2` `HII_DIM=1` test and full 3D GPU-dispatched tests passed.)*
+> **Build System Clarification & Blockers**: We do **not** propose replacing upstream's Meson + nanobind build system with CFFI (`build_cffi.py`). All recommendations assume incremental extraction of C/CUDA subsystems behind `cuda_api.h` into `meson.build` targets. Direct execution comparison against ADACS PR #670 (`f303ad38`) on `phy-gpus` remains **BLOCKED** (`upstream_adacs_build_final.log`: `meson`, `ninja`, `cmake`, `nanobind` unavailable).
 
 ---
 
-## 2. Stateless `P21PhiloxRng` & 128-Seed `CHMF-SAMPLER` Statistical Validation
+## 1. Functional Regressions, P0 Matrix & GPU Dispatch Verification (`9eea7732`)
 
-- **Bitwise Random123 Compliance**: `P21PhiloxRng` (`cuda_sampler.cu`) matched `Philox4x32-10` reference vectors **3/3 official KATs** and **1,000/1,000 random KATs** bitwise, remained bitwise identical across launch block sizes `32..1024`, preserved 8-bit `substream` (`0..255`) and `stream_id` across 56-bit counter carries/wraparound, and passed Uniform ($10^7$), Gaussian/tail ($a \in [0, 6]$), and Poisson ($\lambda \in [0, 10^6]$) distribution checks plus all 4 count/emit `SAMPLE_METHOD`s (`NUMBER-LIMITED`, `MASS-LIMITED`, `PARTITION`, `BINARY-SPLIT`).
-- **128-Seed CHMF-SAMPLER Ensemble (`96^3 / 32^3`, `L=84 Mpc`, `seeds 81033..81160`)**:
-  - Median compute time: `8.628s` (`cpu_gsl`) $\to$ `2.320s` (`cuda_default`, **3.72x**) $\to$ `1.813s` (`cuda_fast_philox`, **4.76x**, `2.47 GiB` peak VRAM).
-  - Pre-registered ensemble tolerances ($N=128$, 10,000 bootstrap resamples):
-    - Global $T_{21}$: `95% CI = [-0.058, +0.172] mK` (`|d|=0.081`); $x_{\mathrm{HI}}$: `[-0.00011, +0.00013]` (`|d|=0.006`); $T_s$: `[-0.12%, +0.12%]` (`|d|=0.005`); `sfrd_acg`: `[-0.52%, +0.22%]`; $n_{\mathrm{halo}}$ & $M_{\mathrm{tot}}/V$: max `|CI| <= 0.092%`; $\Delta^2_{21}(k \in [0.1, 1.0])$ median rel diff `0.411%` (max `2.242%`).
-    - HMF bins ($\ge 20$ mean halos/box): all point-estimate mean differences $\le 1.88\%$ (sparse exponential-tail bins around `~27 halos/box` exhibit $\pm 5.8\text{–}6.8\%$ Monte Carlo Poisson CIs in both GSL and Philox comparisons).
-
----
-
-## 3. Memory Safety, Sanitizer Verification & FMA Ablation
-
-- **CUDA `compute-sanitizer` (CUDA 12.6)**: `0` errors across `memcheck --leak-check full` (`0 bytes leaked in 0 allocations`), `initcheck`, `synccheck`, and `racecheck` (`0 hazards`).
-- **100-Iteration Alternating Soak**: `25,238` pool allocs == `25,238` frees (`post_cleanup_alloc_minus_free = 0`), `pool_used = pool_reserved = 0` after `p21_cuda_cleanup()`, `0.0 MiB` VRAM/RSS drift from iteration 50 to 100.
-- **Two Safety Hardening Fixes Applied During Validation**:
-  1. `cuda_runtime.cu`: PID tracking (`g_init_pid` / `g_fork_disabled`) so a process `fork()`ed after parent CUDA init safely falls back to CPU instead of hitting `cudaErrorInitializationError` / deadlock.
-  2. `cuda_radiation.cu`: Content-hash validation (`p21_hash_host_bytes`) in `DeviceRadSetupCache` to prevent stale hits if `RadiationFieldsSetup` buffers are mutated in-place.
-- **Host Fingerprint Scaling**: `p21_hash_host_bytes` runs at `23–36 GB/s` (`0.79 ms` at $192^3$ f32, `9.23 ms` at $384^3$ f32, `79.0 ms` at $768^3$ f32). Replacing full-buffer scans with dirty-bit tracking is recommended for $\ge 768^3$ grids.
-- **FMA Ablation (`--fmad=false` vs `--fmad=true`)**: Enabling FMA changed `384^3` runtime by `0.4%` (`23.515s` vs `23.421s`), passed all `89` Phase 1–3 GPU tests, and preserved global $T_{21}$ extrema (`7.77e-5` vs `7.98e-5` voxel rel RMS).
+Tested on RTX A6000 (`sm_86`, CUDA `12.6`, Threadripper PRO 5975WX) across the 8-file P0 matrix (`--fmad=false`):
+- `build_cpu` (`USE_CUDA=0`, zero CUDA linkage in `ldd_cpu_final.txt`): **`23 passed, 100 skipped, 1 xfailed`** (`final_cpu_only.log`).
+- `build_cuda` (`P21_USE_CUDA=0`): **`123 passed, 1 xfailed`** (`final_cuda_disabled.log`).
+- `build_cuda` (`P21_USE_CUDA=1`): **`123 passed, 1 xfailed`** (`final_cuda_enabled.log`).
+- **PR #670 Regressions**: Enforces strict `rtol=0.0, atol=0.1` (`0.1 mK`) on `brightness_temp` and `valid k-bins > 0` + CPU/GPU `bin_avg` alignment (`rtol=1e-12`). `P21CudaStats` telemetry (`gpu_dispatch_audit_final.json`) confirms `0` GPU calls when disabled and full GPU kernel execution across `E-INTEGRAL` (`radiation_update_runs=875`), `CHMF-SAMPLER` (`halo_sampler_runs=3`), and `DEXM-ESF` (`halo_dexm_runs=3`). Detailed `96^3/32^3` comparison (`pr670_regressions.json`, `4d0ac62`): `lowres_density_corr = 0.9999999999999761`, exact global $T_{21}$ extrema, voxel $T_{21}$ rel RMS `<= 2.55e-5`, and `MINIMIZE_MEMORY` delta `= 0.0 mK`.
 
 ---
 
-## 4. Multi-Threaded CPU vs. CUDA Benchmarks (Single Cluster Node `a4`)
+## 2. `P21PhiloxRng` Validation (`9eea7732`) & Expanded `CHMF-SAMPLER` Ensemble (`N = 128` / `512`)
 
-All timings measured with fair multi-threaded CPU baselines (`N_THREADS` tuned up to 32 on 32-core Threadripper PRO 5975WX vs. 1× RTX A6000 48 GiB):
-
-| Simulation Suite | CUDA (median total) | Best CPU Baseline (median total) | Speedup vs Best CPU | Peak VRAM | Engineering Bottleneck / Observation |
-| --- | --- | --- | --- | --- | --- |
-| `E-INTEGRAL` `192^3/64^3` | `6.862s` (`t8`) | `17.363s` (`t16`; `t1=81.98s`) | **2.53x** | `0.86 GiB` | `t32` CPU regresses (`31.20s`) from OpenMP/memory contention |
-| `E-INTEGRAL` `384^3/128^3` | `23.835s` (`t8`) | `66.524s` (`t16`; `t8=85.56s`) | **2.79x** | `3.19 GiB` | Lightcone-only speedup `3.52x` (`18.13s` vs `63.90s`) |
-| `E-INTEGRAL` `768^3/256^3` (10-node LC) | `94.743s` (`t16`) | `590.890s` (`t32`) | **6.24x** | `21.13 GiB` | **Lightcone `10.98x`** (`52.57s` vs `577.41s`); **IC `0.30x`** (`41.71s` vs `12.52s`) due to host RNG + `3.5 GiB` H2D / `32.8 GiB` D2H |
-| `L-INTEGRAL` `192^3/64^3` | `3.285s` (`t8`) | `6.373s` (`t16`) | **1.94x** | `0.74 GiB` | `hits=2,785`, `d2h=276 MiB` |
-| `DEXM-ESF` `96^3/32^3` | `0.864s` (`t8`) | `2.778s` (`t8`) | **3.22x** | `0.35 GiB` | `d2h=9.1 MiB` |
-| `CHMF-SAMPLER` `96^3/32^3` | `1.750s` (Philox) / `2.022s` (GSL) | `4.742s` (`t16`) | **2.71x** (Philox) | `1.38 GiB` | Philox avoids `174 MiB` H2D halo upload |
-| `ACG/MCG` `192^3/64^3` (`CLASS+FLUCTS`) | `28.314s` (`cuda_t8`) | `20.346s` (`cpu_t16`; `cpu_t8=33.34s`) | `1.18x` (`t8`) / `0.72x` (`t16`) | `0.71 GiB` | Hybrid host/device workload (`909 MiB` D2H); should match host `N_THREADS=16` on `USE_CUDA=1` |
+- **Direct `P21PhiloxRng` Verification**: `extract_p21_philox_struct()` extracts the verbatim `struct P21PhiloxRng` from `cuda_sampler.cu` (`SHA256: edd5905dfc5e0044c860f522598c625fc58bb8ff74dfdf810c4054b4623b3963` in `philox_validation_final.json`, `overall_status: PASS`). Explicitly documents 56-bit block counter (`2^56` blocks per substream), 8-bit `substream` (`0..255`), and 64-bit `stream_id`, with `static_assert` restricting production callers to substreams `{0, 1}`. Regular `pytest` runs KATs, carries, geometry invariance, distribution smoke tests, and 4-method count/emit smoke tests.
+- **Stage-2 `N = 512` CHMF-SAMPLER Ensemble (`8573a1ff`, `seeds = 81033..81544`, unchanged `±3.0%` HMF tolerance, ratio-of-means paired bootstrap + 5-node redshift-resolved globals)**:
+  - **Runtime ($96^3/32^3$, `L=84 Mpc`)**: `cpu_gsl` `7.352s` $\to$ `cuda_default` `2.231s` (**`3.29x`**) $\to$ `cuda_fast_philox` `1.786s` (**`4.12x`**, `1.412 GiB` peak VRAM).
+  - **`cuda_default_vs_cpu_gsl`**: **`PASS`** — `18/18` HMF bins pass `±3.0%` 95% CI, plus all mean & redshift-resolved globals, bulk halos, and $\Delta^2_{21}$ (`max 0.36%`).
+  - **`cuda_fast_philox_vs_cpu_gsl`**: **`PARTIAL PASS / HMF TAIL INCONCLUSIVE`** — all ensemble-mean and all 5 redshift-resolved globals (`z = 11.5..9.5`, max `|CI| <= 0.389%`), bulk halo densities, $\Delta^2_{21}$ (`k_bins=17`, med `0.246%`, max `1.159%`), and **`16/18` HMF bins** pass strictly within `±3.0%`; `prog [10.25, 10.50)` is **`INCONCLUSIVE`** (`+1.264%`, `CI=[-1.090%, +3.687%]`) and `desc [10.75, 11.00)` (~`21.8` halos/box) **`FAILS` `±3.0%`** (`-3.407%`, `CI=[-5.908%, -0.823%]`, `d=-0.125`), motivating a high-mass tail spline check or `N=1024` follow-up.
 
 ---
 
-## 5. Proposed Staged Upstream Porting Sequence
+## 3. Process Lifecycle, Cache Correctness, Soak & `compute-sanitizer` (`9eea7732`)
 
-Full component analysis (dependencies, overlap with `gpu-build-v4`/PR #670, numerical risks, GPU FP64 requirements, and minimal PR scopes) is detailed in `reports/upstream-validation/portability.md`:
+- **Fork Safety (`cuda_runtime.cu`, `cuda_mempool.cu`, `cuda_radiation.cu`)**: `pthread_atfork` + POSIX mutex + lock-free PID/fork check before mutex acquisition across all entry points and host-pointer invalidators, recording parent PID prior to the first `cudaGetDeviceCount` call. Tested for probe-only `fork()`, full-init `fork()` + `gc.collect()` + parent GPU recovery, and post-cleanup `fork()`. Recommends `multiprocessing` `"spawn"`; arbitrary multi-threaded `fork()` is unsupported, and GCC `libgomp` `N_THREADS>1` post-fork deadlocks are not fixed.
+- **`RadiationFieldsSetup` Cache**: All 9 host arrays checked and hashed over exact active byte lengths (`(x_int_NXHII-1)` for diff arrays), invalidated across all 9 pointers, serialized under `g_rad_mu` across lookup+upload+emplace; concurrent in-process host threads running simultaneous simulations are explicitly unsupported (`cuda_api.h`, `cuda_radiation.cu`).
+- **Soak & 4-Tool `compute-sanitizer` (`9eea7732`)**: `soak_100_iters_final.json` (`25,238 == 25,238`, `post_cleanup_alloc_minus_free=0`, `pool_used=pool_reserved=0`); `sanitizer_summary_final.json` (`0` errors in `memcheck --leak-check full` w/ `0 bytes leaked`, `initcheck`, `synccheck`, and `0 hazards` in `racecheck`).
 
-1. **PR 1**: Shared CPU/GPU validation & anti-fallback test suite (`P21CudaStats` counters + PR #670 extrema parity) + standalone header-only `philox_rng.cuh` (`P21PhiloxRng`).
-2. **PR 2**: Async CUDA memory pool (`cuda_mempool.cu`), fork-safe runtime lifecycle (`cuda_runtime.cu`), and cuFFT 32-entry LRU plan cache + GPU `filter_type == 5` (`2F3`) in `filtering.cu`.
-3. **PR 3**: Batched multi-shell `RadiationFields` + FP64 `SpinTemperatureBox` ODE kernel + `EmissivityFields` (resolves PR #670 `E-INTEGRAL`/`CONST-ION-EFF` extrema regressions).
-4. **PR 4**: Full `IonisationBox` excursion-set + 3D EDT + `MHR00` inhomogeneous recombinations (delivers the primary $768^3$ lightcone speedup while maintaining `test_photoncons.py` and `MINIMIZE_MEMORY`).
-5. **PR 5**: Opt-in 4-method `CHMF-SAMPLER` GPU (`CUDA_FAST_HALO_SAMPLER`) + `DEXM-ESF` + `PerturbedHaloCatalog`.
+---
+
+## 4. Benchmarks (`9eea7732` & `4bc40215`) & Staged Porting Roadmap
+
+- **Node `a1` key suites (`9eea7732`, `native_cuda_benchmarks_final.json`)**: `e_integral_192` `7.104s` vs `cpu_t16` `17.216s` (`2.42x`); `e_integral_384` `24.960s` vs `cpu_t16` `66.765s` (`2.67x`; `3.58x` vs `t8`); `l_integral_192` `3.320s` vs `cpu_t8` `7.151s` (`2.15x`); `dexm_esf_96` `0.871s` vs `cpu_t8` `2.861s` (`3.28x`); `chmf_sampler_96` Philox `1.773s` vs `cpu_t16` `5.032s` (`2.84x`).
+- **Node `a4` large/MCG/FMA (`4bc40215`, NOT re-run on `9eea7732`)**: `e768` `94.743s` vs `590.890s` (`6.24x` / `10.98x` LC); `mcg192` `28.314s` (`cuda_t8`) vs `20.346s` (`cpu_t16`, `0.72x`); FMA `--fmad=true` within `0.40%` at $384^3$ (`89/89` Phase 1–3 tests pass).
+- **Porting sequence (`portability.md`)**: PR 1 (shared validation + `philox_rng.cuh`) $\to$ PR 2 (pool + fork-safe runtime + cuFFT cache/`2F3`) $\to$ PR 3 (radiation + FP64 `SpinTemperatureBox` + emissivity) $\to$ PR 4 (`IonisationBox` + EDT + MHR00) $\to$ PR 5 (`CHMF-SAMPLER` + `DEXM-ESF` + `PerturbedHaloCatalog`).
