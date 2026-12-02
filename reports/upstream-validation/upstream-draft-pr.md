@@ -1,7 +1,7 @@
 # Upstream Draft PR Template (Ready to Paste)
 
-> **Target Branch / PR Branch**: Open from `HainaHuang729:pr/cuda-native-v432-draft` against `21cmfast/21cmFAST:main` (reference `gpu-build-v4`, PR `#622`, PR `#670`, and Draft PR `#842` `build/meson-nanobind`).
-> **Repo Hygiene**: `pr/cuda-native-v432-draft` contains ONLY C/CUDA backend code, hardening fixes, and tests (no raw logs, JUnit XMLs, or large JSON dumps); all full raw evidence is linked on [`validation/upstream-v432`](https://github.com/HainaHuang729/21cmFAST/tree/validation/upstream-v432/reports/upstream-validation).
+> **Target Branch / PR Branch**: Open from `HainaHuang729:cuda-native-v432` against `21cmfast/21cmFAST:main` (reference `gpu-build-v4`, PR `#622`, PR `#670`, and Draft PR `#842` `build/meson-nanobind`).
+> **Repo Hygiene**: `cuda-native-v432` contains ONLY C/CUDA backend code, hardening fixes, and tests (no raw logs, JUnit XMLs, or large JSON dumps); all full raw evidence is linked on [`validation/upstream-v432`](https://github.com/HainaHuang729/21cmFAST/tree/validation/upstream-v432/reports/upstream-validation).
 
 ---
 
