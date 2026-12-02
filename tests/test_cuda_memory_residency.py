@@ -581,6 +581,12 @@ def test_fork_after_cuda_init_behavior(tmp_path: Path) -> None:
         )
         cpu_hires_ref = np.array(cpu_ic.hires_density, copy=True)
         cpu_pt_ref = np.array(cpu_pt.density, copy=True)
+    with p21.config.use(USE_CUDA=False, direc=str(tmp_path / "parent_cpu_ref")):
+        p_cpu_ic = p21.compute_initial_conditions(inputs=inputs, regenerate=True, write=False)
+        p_cpu_pt = p21.perturb_field(
+            redshift=10.0, inputs=inputs, initial_conditions=p_cpu_ic, regenerate=True, write=False
+        )
+        parent_cpu_pt_ref = np.array(p_cpu_pt.density, copy=True)
 
     # Scenario B: full parent CUDA init -> fork child -> verify child CPU fallback & parent GPU intact
     with p21.config.use(USE_CUDA=True, direc=str(tmp_path / "parent")):
@@ -660,7 +666,7 @@ def test_fork_after_cuda_init_behavior(tmp_path: Path) -> None:
         )
     st_parent = _get_stats()
     assert st_parent.ic_runs >= 1 and st_parent.perturb_runs >= 1
-    np.testing.assert_allclose(p_pt.density, cpu_pt_ref, rtol=5e-4, atol=5e-4)
+    np.testing.assert_allclose(p_pt.density, parent_cpu_pt_ref, rtol=5e-4, atol=5e-4)
 
     # Scenario C: Even if parent called p21_cuda_cleanup() before fork(), child still
     # falls back to CPU safely while parent can re-initialize CUDA cleanly afterward.
