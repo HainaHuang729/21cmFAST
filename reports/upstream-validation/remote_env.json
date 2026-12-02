@@ -1,0 +1,256 @@
+{
+  "hostname": "a4",
+  "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+  "gpu_csv": "NVIDIA RTX A6000, 49140 MiB, 565.57.01, 8.6\nNVIDIA RTX A6000, 49140 MiB, 565.57.01, 8.6",
+  "nvcc_version": "nvcc: NVIDIA (R) Cuda compiler driver\nCopyright (c) 2005-2024 NVIDIA Corporation\nBuilt on Tue_Oct_29_23:50:19_PDT_2024\nCuda compilation tools, release 12.6, V12.6.85\nBuild cuda_12.6.r12.6/compiler.35059454_0",
+  "compute_sanitizer_version": "NVIDIA (R) Compute Sanitizer\nCopyright (c) 2020-2024 NVIDIA Corporation\nVersion 2024.3.0.0 (build 34841621) (public-release)",
+  "gcc_version": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "gxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "lscpu": "CPU(s):                                  64\nModel name:                              AMD Ryzen Threadripper PRO 5975WX 32-Cores\nThread(s) per core:                      2\nCore(s) per socket:                      32\nSocket(s):                               1\nNUMA node0 CPU(s):                       0-63",
+  "ram_free": "total        used        free      shared  buff/cache   available\nMem:           251Gi       7.0Gi       155Gi       2.7Gi        93Gi       244Gi\nSwap:          511Mi       1.8Mi       510Mi",
+  "python_version": "3.12.3",
+  "gsl_version_h": "#ifndef __GSL_VERSION_H__\n#define __GSL_VERSION_H__\n#define GSL_VERSION \"2.7\"\n#endif /* __GSL_VERSION_H__ */",
+  "fftw_header_check": "lrwxrwxrwx 1 hnhuang users       18 Nov 18 09:18 /home/user/hnhuang/ps_gpu_fulltest_20261118/lib/libfftw3f_omp.so -> libfftw3f_omp.so.3\n-rwxr-xr-x 1 hnhuang users    33552 Jul  2  2024 /home/user/hnhuang/ps_gpu_fulltest_20261118/lib/libfftw3f_omp.so.3\nlrwxrwxrwx 1 hnhuang users       14 Nov 18 09:18 /home/user/hnhuang/ps_gpu_fulltest_20261118/lib/libfftw3f.so -> libfftw3f.so.3\n-rwxr-xr-x 1 hnhuang users  1732048 Jul  2  2024 /home/user/hnhuang/ps_gpu_fulltest_20261118/lib/libfftw3f.so.3\nlrwxrwxrwx 1 hnhuang users       16 Nov 18 09:18 /home/user/hnhuang/ps_gpu_fulltest_20261118/lib/libgslcblas.so -> libgslcblas.so.0\n-rwxr-xr-x 1 hnhuang users  1049592 Nov 11  2021 /home/user/hnhuang/ps_gpu_fulltest_20261118/lib/libgslcblas.so.0\nlrwxrwxrwx 1 hnhuang users       12 Nov 18 09:18 /home/user/hnhuang/ps_gpu_fulltest_20261118/lib/libgsl.so -> libgsl.so.25\n-rwxr-xr-x 1 hnhuang users 13370056 Nov 11  2021 /home/user/hnhuang/ps_gpu_fulltest_20261118/lib/libgsl.so.25",
+  "packages": [
+    {
+      "name": "astropy",
+      "version": "8.0.3"
+    },
+    {
+      "name": "astropy_healpix",
+      "version": "2.0.1"
+    },
+    {
+      "name": "astropy-iers-data",
+      "version": "0.2026.11.23.0.35.53"
+    },
+    {
+      "name": "attrs",
+      "version": "26.1.0"
+    },
+    {
+      "name": "bidict",
+      "version": "0.24.1"
+    },
+    {
+      "name": "cached-property",
+      "version": "2.0.1"
+    },
+    {
+      "name": "camb",
+      "version": "2.0.5"
+    },
+    {
+      "name": "cffi",
+      "version": "2.1.1"
+    },
+    {
+      "name": "classy",
+      "version": "3.3.4.0"
+    },
+    {
+      "name": "click",
+      "version": "8.5.1"
+    },
+    {
+      "name": "contourpy",
+      "version": "1.4.0"
+    },
+    {
+      "name": "corner",
+      "version": "2.3.0"
+    },
+    {
+      "name": "cosmotile",
+      "version": "0.3.0"
+    },
+    {
+      "name": "cycler",
+      "version": "0.12.1"
+    },
+    {
+      "name": "cyclopts",
+      "version": "5.5.2"
+    },
+    {
+      "name": "Cython",
+      "version": "3.3.2"
+    },
+    {
+      "name": "deprecation",
+      "version": "2.1.0"
+    },
+    {
+      "name": "docstring_parser",
+      "version": "0.18.0"
+    },
+    {
+      "name": "emcee",
+      "version": "3.1.6"
+    },
+    {
+      "name": "fastrlock",
+      "version": "0.8.4"
+    },
+    {
+      "name": "fonttools",
+      "version": "4.68.0"
+    },
+    {
+      "name": "h5py",
+      "version": "3.16.0"
+    },
+    {
+      "name": "hmf",
+      "version": "3.7.2"
+    },
+    {
+      "name": "iniconfig",
+      "version": "2.3.1"
+    },
+    {
+      "name": "kiwisolver",
+      "version": "1.5.1"
+    },
+    {
+      "name": "markdown-it-py",
+      "version": "4.3.0"
+    },
+    {
+      "name": "matplotlib",
+      "version": "3.11.2"
+    },
+    {
+      "name": "mdurl",
+      "version": "0.1.2"
+    },
+    {
+      "name": "mpmath",
+      "version": "1.3.0"
+    },
+    {
+      "name": "numpy",
+      "version": "2.5.5"
+    },
+    {
+      "name": "packaging",
+      "version": "26.3"
+    },
+    {
+      "name": "pillow",
+      "version": "13.0.0"
+    },
+    {
+      "name": "pip",
+      "version": "26.3"
+    },
+    {
+      "name": "pluggy",
+      "version": "1.7.0"
+    },
+    {
+      "name": "powerbox",
+      "version": "1.0.0"
+    },
+    {
+      "name": "py-cpuinfo2",
+      "version": "10.1.1"
+    },
+    {
+      "name": "pycparser",
+      "version": "3.12"
+    },
+    {
+      "name": "pyerfa",
+      "version": "2.0.1.5"
+    },
+    {
+      "name": "Pygments",
+      "version": "2.21.0"
+    },
+    {
+      "name": "pyparsing",
+      "version": "3.3.3"
+    },
+    {
+      "name": "pytest",
+      "version": "9.2.0"
+    },
+    {
+      "name": "pytest-benchmark",
+      "version": "5.3.1"
+    },
+    {
+      "name": "pytest-mock",
+      "version": "3.17.0"
+    },
+    {
+      "name": "pytest-plt",
+      "version": "1.1.1"
+    },
+    {
+      "name": "python-dateutil",
+      "version": "4.0.0"
+    },
+    {
+      "name": "PyYAML",
+      "version": "6.0.4"
+    },
+    {
+      "name": "rich",
+      "version": "15.0.0"
+    },
+    {
+      "name": "rich-rst",
+      "version": "2.2.0"
+    },
+    {
+      "name": "scipy",
+      "version": "1.18.1"
+    },
+    {
+      "name": "setuptools",
+      "version": "84.2.1"
+    },
+    {
+      "name": "sympy",
+      "version": "1.14.0"
+    },
+    {
+      "name": "tomli_w",
+      "version": "1.2.0"
+    },
+    {
+      "name": "tomlkit",
+      "version": "0.15.2"
+    },
+    {
+      "name": "tqdm",
+      "version": "4.70.1"
+    },
+    {
+      "name": "typeguard",
+      "version": "4.6.1"
+    },
+    {
+      "name": "typing_extensions",
+      "version": "4.16.0"
+    },
+    {
+      "name": "tyro",
+      "version": "1.0.17"
+    },
+    {
+      "name": "tzdata",
+      "version": "2026.6"
+    },
+    {
+      "name": "ultranest",
+      "version": "4.6.3"
+    },
+    {
+      "name": "wheel",
+      "version": "0.48.0"
+    }
+  ]
+}

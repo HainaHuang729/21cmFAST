@@ -1,0 +1,422 @@
+{
+  "generated_at": "2026-12-02T03:10:48.862755+00:00",
+  "target": "P21PhiloxRng in src/py21cmfast/src/cuda/cuda_sampler.cu",
+  "extracted_struct_sha256": "edd5905dfc5e0044c860f522598c625fc58bb8ff74dfdf810c4054b4623b3963",
+  "note_on_cuda_rng_cu": "src/py21cmfast/src/cuda/cuda_rng.cu implements GSL IC PRNGs (mt19937, gfsr4, cmrg, mrg, taus2), NOT Philox.",
+  "known_answer_tests": {
+    "official_kat_count": 3,
+    "official_all_match": true,
+    "official_details": [
+      {
+        "ctr": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "key": [
+          0,
+          0
+        ],
+        "expected": [
+          1713891541,
+          3781805453,
+          3159862348,
+          2600524760
+        ],
+        "got": [
+          1713891541,
+          3781805453,
+          3159862348,
+          2600524760
+        ],
+        "match": true
+      },
+      {
+        "ctr": [
+          4294967295,
+          4294967295,
+          4294967295,
+          4294967295
+        ],
+        "key": [
+          4294967295,
+          4294967295
+        ],
+        "expected": [
+          1083123565,
+          1103641358,
+          2718681030,
+          1834242557
+        ],
+        "got": [
+          1083123565,
+          1103641358,
+          2718681030,
+          1834242557
+        ],
+        "match": true
+      },
+      {
+        "ctr": [
+          608135816,
+          2242054355,
+          320440878,
+          57701188
+        ],
+        "key": [
+          2752067618,
+          698298832
+        ],
+        "expected": [
+          3513581065,
+          2499661035,
+          1342301216,
+          605187745
+        ],
+        "got": [
+          3513581065,
+          2499661035,
+          1342301216,
+          605187745
+        ],
+        "match": true
+      }
+    ],
+    "random_1000_mismatches": 0,
+    "status": "PASS"
+  },
+  "streams_carries_geometry": {
+    "reproducible": true,
+    "launch_geometry_bitwise_identical": {
+      "32": true,
+      "64": true,
+      "128": true,
+      "512": true,
+      "1024": true
+    },
+    "unique_blocks_out_of_32768": 32768,
+    "unique_substreams_0_to_255": 256,
+    "substream_256_truncates_to_0": true,
+    "cross_stream_corr_0_vs_1": -0.00199635524230307,
+    "cross_stream_corr_0_vs_sub1_hi64": 0.0036682229453994576,
+    "counter_carry_ok": true,
+    "counter_carry_kat_ok": true,
+    "counter_wraparound_2p56_preserves_substream_and_stream_id": true,
+    "per_substream_period_blocks": 72057594037927936,
+    "status": "PASS"
+  },
+  "distributions": {
+    "uniform_1e7": {
+      "in_0_1": true,
+      "mean": 0.499882398172124,
+      "var": 0.08334488477612531,
+      "chi2_1000bin": 1010.2146,
+      "chi2_pval": 0.39555856760762875,
+      "ks_pval": 0.12322811809195255,
+      "status": "PASS"
+    },
+    "gaussian_1e6": {
+      "mean": 0.00044471637410164203,
+      "std": 1.0001202241978118,
+      "skew": 0.0006045443755452244,
+      "excess_kurtosis": -0.00469607662442284,
+      "ks_pval": 0.8268335034869148,
+      "frac_abs_gt_3": 0.002716,
+      "expected_abs_gt_3": 0.0026997960632601866,
+      "frac_abs_gt_4": 7e-05,
+      "expected_abs_gt_4": 6.334248366623973e-05,
+      "status": "PASS"
+    },
+    "gaussian_tail": {
+      "results": {
+        "a=-1.0": {
+          "note": "a<=0 takes fabs(ugaussian()) -> half-normal >= 0 (physically nu_min >= 0 in 21cmFAST)",
+          "min": 1.386954136096138e-05,
+          "mean": 0.7977955744569891,
+          "ks_pval_vs_halfnorm": 0.24062658632214717,
+          "status": "PASS_HALF_NORMAL_SEMANTICS"
+        },
+        "a=0.0": {
+          "min": 1.386954136096138e-05,
+          "mean": 0.7977955744569891,
+          "expected_mean": 0.7978845608028654,
+          "std": 0.6020531328944381,
+          "expected_std": 0.6028102749890869,
+          "ks_pval": 0.24062658632214717,
+          "status": "PASS"
+        },
+        "a=0.5": {
+          "min": 0.5000005655785582,
+          "mean": 1.1402309079905715,
+          "expected_mean": 1.1410777703680648,
+          "std": 0.5175044370977511,
+          "expected_std": 0.5181509501640216,
+          "ks_pval": 0.05128190328799753,
+          "status": "PASS"
+        },
+        "a=1.0": {
+          "min": 1.0000052485078814,
+          "mean": 1.5249690257291304,
+          "expected_mean": 1.525135276160981,
+          "std": 0.44594023681165545,
+          "expected_std": 0.4462036144747698,
+          "ks_pval": 0.006078484803908174,
+          "status": "PASS"
+        },
+        "a=2.0": {
+          "min": 2.000002814171679,
+          "mean": 2.3727300937638436,
+          "expected_mean": 2.37321553282284,
+          "std": 0.33773895001330306,
+          "expected_std": 0.33805191970181636,
+          "ks_pval": 0.4519956524720572,
+          "status": "PASS"
+        },
+        "a=4.0": {
+          "min": 4.000002033342026,
+          "mean": 4.225271937943477,
+          "expected_mean": 4.2256071444894765,
+          "std": 0.2158276464393632,
+          "expected_std": 0.2160389742555691,
+          "ks_pval": 0.5739834014505294,
+          "status": "PASS"
+        },
+        "a=6.0": {
+          "min": 6.0000022241960345,
+          "mean": 6.15829433965206,
+          "expected_mean": 6.158482604544618,
+          "std": 0.1546539723433037,
+          "expected_std": 0.15487942661646592,
+          "ks_pval": 0.2559174333458324,
+          "status": "PASS"
+        }
+      },
+      "status": "PASS"
+    },
+    "poisson": {
+      "results": {
+        "lam=0.0": {
+          "all_zero": true,
+          "status": "PASS"
+        },
+        "lam=0.0001": {
+          "mean": 0.000116,
+          "var": 0.00011598677597355193,
+          "dispersion_var_over_lam": 1.1598677597355194,
+          "z_score_mean": 1.1313708498984758,
+          "status": "PASS"
+        },
+        "lam=0.1": {
+          "mean": 0.10016,
+          "var": 0.100048174496349,
+          "dispersion_var_over_lam": 1.00048174496349,
+          "z_score_mean": 0.35777087639995175,
+          "chi2": 0.9358079730823757,
+          "chi2_pval": 0.8167790382034439,
+          "bins": 4,
+          "status": "PASS"
+        },
+        "lam=1.0": {
+          "mean": 0.9998,
+          "var": 0.9990779581559163,
+          "dispersion_var_over_lam": 0.9990779581559163,
+          "z_score_mean": 0.14142135623729393,
+          "chi2": 6.760416277891724,
+          "chi2_pval": 0.45424436116408073,
+          "bins": 8,
+          "status": "PASS"
+        },
+        "lam=5.0": {
+          "mean": 5.00261,
+          "var": 5.0312492503985,
+          "dispersion_var_over_lam": 1.0062498500797,
+          "z_score_mean": 0.8253544693038771,
+          "chi2": 22.58734817352493,
+          "chi2_pval": 0.12521877252796992,
+          "bins": 17,
+          "status": "PASS"
+        },
+        "lam=15.0": {
+          "mean": 15.002664,
+          "var": 15.059239021582043,
+          "dispersion_var_over_lam": 1.0039492681054696,
+          "z_score_mean": 0.4863776310644658,
+          "chi2": 36.75724550852512,
+          "chi2_pval": 0.1525358187302387,
+          "bins": 30,
+          "status": "PASS"
+        },
+        "lam=29.5": {
+          "mean": 29.50533,
+          "var": 29.480262551625103,
+          "dispersion_var_over_lam": 0.9993309339533933,
+          "z_score_mean": 0.6939068955278854,
+          "chi2": 51.23671067132442,
+          "chi2_pval": 0.1312799346259208,
+          "bins": 42,
+          "status": "PASS"
+        },
+        "lam=29.999": {
+          "mean": 30.004716,
+          "var": 30.080113919571836,
+          "dispersion_var_over_lam": 1.002703887448643,
+          "z_score_mean": 0.7379447260785982,
+          "chi2": 41.42414877070288,
+          "chi2_pval": 0.45211428157120787,
+          "bins": 42,
+          "status": "PASS"
+        },
+        "lam=30.0": {
+          "mean": 29.99371,
+          "var": 29.92763829117658,
+          "dispersion_var_over_lam": 0.9975879430392194,
+          "z_score_mean": 0.8120355082548097,
+          "chi2": 39.79869189333972,
+          "chi2_pval": 0.5239598957457451,
+          "bins": 42,
+          "status": "PASS"
+        },
+        "lam=30.001": {
+          "mean": 29.994676,
+          "var": 29.92874751251902,
+          "dispersion_var_over_lam": 0.9975916640284997,
+          "z_score_mean": 0.8164112826395736,
+          "chi2": 40.988944113470545,
+          "chi2_pval": 0.4711075422860512,
+          "bins": 42,
+          "status": "PASS"
+        },
+        "lam=50.0": {
+          "mean": 49.991362,
+          "var": 49.89872718241037,
+          "dispersion_var_over_lam": 0.9979745436482074,
+          "z_score_mean": 0.8637999999997703,
+          "chi2": 61.91618680089873,
+          "chi2_pval": 0.18789650654115012,
+          "bins": 54,
+          "status": "PASS"
+        },
+        "lam=100.0": {
+          "mean": 99.99527,
+          "var": 99.81389925489853,
+          "dispersion_var_over_lam": 0.9981389925489853,
+          "z_score_mean": 0.33446150750088455,
+          "chi2": 60.26695155610724,
+          "chi2_pval": 0.8919155883007547,
+          "bins": 76,
+          "status": "PASS"
+        },
+        "lam=500.0": {
+          "mean": 499.994856,
+          "var": 499.0148595689831,
+          "dispersion_var_over_lam": 0.9980297191379662,
+          "z_score_mean": 0.162667562838206,
+          "chi2": 156.25520730242653,
+          "chi2_pval": 0.7137404387928161,
+          "bins": 168,
+          "status": "PASS"
+        },
+        "lam=1000.0": {
+          "mean": 999.996362,
+          "var": 997.9485206619975,
+          "dispersion_var_over_lam": 0.9979485206619975,
+          "z_score_mean": 0.08134815302196932,
+          "status": "PASS"
+        },
+        "lam=10000.0": {
+          "mean": 9999.97895,
+          "var": 9976.126999151498,
+          "dispersion_var_over_lam": 0.9976126999151498,
+          "z_score_mean": 0.14884597743536424,
+          "status": "PASS"
+        },
+        "lam=100000.0": {
+          "mean": 99999.90266,
+          "var": 99778.94427881297,
+          "dispersion_var_over_lam": 0.9977894427881296,
+          "z_score_mean": 0.2176588569141379,
+          "status": "PASS"
+        },
+        "lam=1000000.0": {
+          "mean": 999999.78503,
+          "var": 997870.626483152,
+          "dispersion_var_over_lam": 0.9978706264831521,
+          "z_score_mean": 0.1520067447317314,
+          "status": "PASS"
+        }
+      },
+      "status": "PASS"
+    },
+    "extremes": {
+      "neg_lam": {
+        "min": 0,
+        "max": 0,
+        "all_nonneg": true
+      },
+      "tiny_lam": {
+        "min": 0,
+        "max": 0,
+        "all_nonneg": true
+      },
+      "seed_0_and_u64max_ok": true
+    }
+  },
+  "count_emit_and_seed_audit": {
+    "count_emit_methods": {
+      "NUMBER-LIMITED": {
+        "desc_n_halos": 54420,
+        "prog_n_halos": 29693,
+        "reproducible": true,
+        "finite_ok": true,
+        "halo_sampler_runs": 3,
+        "status": "PASS"
+      },
+      "MASS-LIMITED": {
+        "desc_n_halos": 54420,
+        "prog_n_halos": 31949,
+        "reproducible": true,
+        "finite_ok": true,
+        "halo_sampler_runs": 3,
+        "status": "PASS"
+      },
+      "PARTITION": {
+        "desc_n_halos": 54420,
+        "prog_n_halos": 34315,
+        "reproducible": true,
+        "finite_ok": true,
+        "halo_sampler_runs": 3,
+        "status": "PASS"
+      },
+      "BINARY-SPLIT": {
+        "desc_n_halos": 54420,
+        "prog_n_halos": 22363,
+        "reproducible": true,
+        "finite_ok": true,
+        "halo_sampler_runs": 3,
+        "status": "PASS"
+      }
+    },
+    "seed_mapping_audit": {
+      "source_location": "src/py21cmfast/src/Stochasticity.c:1129,1161,1165",
+      "formula": "effective_seed = seed + (unsigned long long)(redshift * 1000)",
+      "example_collision_seed_z": {
+        "pair_1": [
+          81033,
+          10.5,
+          91533
+        ],
+        "pair_2": [
+          82033,
+          9.5,
+          91533
+        ],
+        "collide": true
+      },
+      "note": "Inherited from upstream CPU GSL seeding; sub-0.001 redshift steps or (seed+1000, z-1.0) share effective seed."
+    },
+    "status": "PASS"
+  },
+  "limitations_statement": "Empirical finite-sample tests cannot mathematically prove absolute independence or universal collision-freedom across all 2^192 (key, counter) states.",
+  "overall_status": "PASS"
+}

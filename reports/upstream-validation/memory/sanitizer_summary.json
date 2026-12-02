@@ -1,0 +1,62 @@
+{
+  "memcheck": {
+    "error_count": 0,
+    "race_hazards": null,
+    "leaked_bytes": 0,
+    "leaked_allocations": 0,
+    "target_ok": true,
+    "tail": [
+      "  check_halomass_range(self)",
+      "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/coeval.py:1037: UserWarning: You have turned off caching for the perturbed halo fields, but are evolving them across multiple redshifts. This will result in very high memory usage",
+      "  halofield_list = evolve_halos(",
+      "SANITIZER_TARGET_OK ic=3 ion=7 sampler=3",
+      "========= LEAK SUMMARY: 0 bytes leaked in 0 allocations",
+      "========= ERROR SUMMARY: 0 errors"
+    ]
+  },
+  "initcheck": {
+    "error_count": 0,
+    "race_hazards": null,
+    "leaked_bytes": null,
+    "leaked_allocations": null,
+    "target_ok": true,
+    "tail": [
+      "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/inputs.py:3131: UserWarning: The maximum halo mass 4.35e+15 solMass is below the maximum integral mass 1.00e+16 solMass (without halos). Halos above 4.35e+15 solMass will not be accounted for in the simulation.",
+      "  check_halomass_range(self)",
+      "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/coeval.py:1037: UserWarning: You have turned off caching for the perturbed halo fields, but are evolving them across multiple redshifts. This will result in very high memory usage",
+      "  halofield_list = evolve_halos(",
+      "SANITIZER_TARGET_OK ic=3 ion=7 sampler=3",
+      "========= ERROR SUMMARY: 0 errors"
+    ]
+  },
+  "synccheck": {
+    "error_count": 0,
+    "race_hazards": null,
+    "leaked_bytes": null,
+    "leaked_allocations": null,
+    "target_ok": true,
+    "tail": [
+      "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/inputs.py:3131: UserWarning: The maximum halo mass 4.35e+15 solMass is below the maximum integral mass 1.00e+16 solMass (without halos). Halos above 4.35e+15 solMass will not be accounted for in the simulation.",
+      "  check_halomass_range(self)",
+      "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/coeval.py:1037: UserWarning: You have turned off caching for the perturbed halo fields, but are evolving them across multiple redshifts. This will result in very high memory usage",
+      "  halofield_list = evolve_halos(",
+      "SANITIZER_TARGET_OK ic=3 ion=7 sampler=3",
+      "========= ERROR SUMMARY: 0 errors"
+    ]
+  },
+  "racecheck": {
+    "error_count": null,
+    "race_hazards": 0,
+    "leaked_bytes": null,
+    "leaked_allocations": null,
+    "target_ok": true,
+    "tail": [
+      "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/wrapper/inputs.py:3131: UserWarning: The maximum halo mass 4.35e+15 solMass is below the maximum integral mass 1.00e+16 solMass (without halos). Halos above 4.35e+15 solMass will not be accounted for in the simulation.",
+      "  check_halomass_range(self)",
+      "/home/user/hnhuang/upstream_validation_20261202/build_cuda/src/py21cmfast/drivers/coeval.py:1037: UserWarning: You have turned off caching for the perturbed halo fields, but are evolving them across multiple redshifts. This will result in very high memory usage",
+      "  halofield_list = evolve_halos(",
+      "SANITIZER_TARGET_OK ic=3 ion=7 sampler=3",
+      "========= RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)"
+    ]
+  }
+}

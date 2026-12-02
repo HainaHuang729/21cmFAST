@@ -1,0 +1,161 @@
+{
+  "generated_at": "2026-12-02T03:09:12.834173+00:00",
+  "function": "p21_hash_host_bytes (4-lane 64-bit unaligned scan)",
+  "compiler": "gcc -Ofast",
+  "results": [
+    {
+      "dim": 64,
+      "dtype": "float32",
+      "nbytes": 1048576,
+      "MiB": 1.0,
+      "reps": 20,
+      "median_ms": 0.03727013245224953,
+      "min_ms": 0.02983585000038147,
+      "throughput_GB_s": 28.134485471535015,
+      "hash_sample": "0xa1d04221ccfe4ca7"
+    },
+    {
+      "dim": 64,
+      "dtype": "float64",
+      "nbytes": 2097152,
+      "MiB": 2.0,
+      "reps": 20,
+      "median_ms": 0.05885027348995209,
+      "min_ms": 0.05880091339349747,
+      "throughput_GB_s": 35.6353823972978,
+      "hash_sample": "0x32fba0ba8757450f"
+    },
+    {
+      "dim": 128,
+      "dtype": "float32",
+      "nbytes": 8388608,
+      "MiB": 8.0,
+      "reps": 20,
+      "median_ms": 0.4153694026172161,
+      "min_ms": 0.39128493517637253,
+      "throughput_GB_s": 20.195536664819116,
+      "hash_sample": "0x2570919898177719"
+    },
+    {
+      "dim": 128,
+      "dtype": "float64",
+      "nbytes": 16777216,
+      "MiB": 16.0,
+      "reps": 20,
+      "median_ms": 0.4668259061872959,
+      "min_ms": 0.46357978135347366,
+      "throughput_GB_s": 35.93891379556127,
+      "hash_sample": "0xa4c15e8cea361f8a"
+    },
+    {
+      "dim": 192,
+      "dtype": "float32",
+      "nbytes": 28311552,
+      "MiB": 27.0,
+      "reps": 20,
+      "median_ms": 0.7942304946482182,
+      "min_ms": 0.7905745878815651,
+      "throughput_GB_s": 35.646518473884335,
+      "hash_sample": "0x60664d9a69729efb"
+    },
+    {
+      "dim": 192,
+      "dtype": "float64",
+      "nbytes": 56623104,
+      "MiB": 54.0,
+      "reps": 20,
+      "median_ms": 2.1283449605107307,
+      "min_ms": 2.0540645346045494,
+      "throughput_GB_s": 26.604288802136836,
+      "hash_sample": "0xd3adb313e71ece0"
+    },
+    {
+      "dim": 256,
+      "dtype": "float32",
+      "nbytes": 67108864,
+      "MiB": 64.0,
+      "reps": 20,
+      "median_ms": 2.5008595548570156,
+      "min_ms": 2.490404061973095,
+      "throughput_GB_s": 26.834319372179575,
+      "hash_sample": "0xdec807af8249f957"
+    },
+    {
+      "dim": 256,
+      "dtype": "float64",
+      "nbytes": 134217728,
+      "MiB": 128.0,
+      "reps": 10,
+      "median_ms": 5.409488920122385,
+      "min_ms": 5.364890210330486,
+      "throughput_GB_s": 24.811535799756005,
+      "hash_sample": "0xcbf67d46f7d575d1"
+    },
+    {
+      "dim": 384,
+      "dtype": "float32",
+      "nbytes": 226492416,
+      "MiB": 216.0,
+      "reps": 10,
+      "median_ms": 9.228908456861973,
+      "min_ms": 9.184230118989944,
+      "throughput_GB_s": 24.541625595126153,
+      "hash_sample": "0xba27e1b96a93972"
+    },
+    {
+      "dim": 384,
+      "dtype": "float64",
+      "nbytes": 452984832,
+      "MiB": 432.0,
+      "reps": 10,
+      "median_ms": 19.067379646003246,
+      "min_ms": 19.001416862010956,
+      "throughput_GB_s": 23.757057362360282,
+      "hash_sample": "0x361f94aef78456de"
+    },
+    {
+      "dim": 512,
+      "dtype": "float32",
+      "nbytes": 536870912,
+      "MiB": 512.0,
+      "reps": 10,
+      "median_ms": 22.794782649725676,
+      "min_ms": 22.72474579513073,
+      "throughput_GB_s": 23.55235933809007,
+      "hash_sample": "0xdbade0287710464c"
+    },
+    {
+      "dim": 512,
+      "dtype": "float64",
+      "nbytes": 1073741824,
+      "MiB": 1024.0,
+      "reps": 3,
+      "median_ms": 46.697393991053104,
+      "min_ms": 45.42635753750801,
+      "throughput_GB_s": 22.993613395336826,
+      "hash_sample": "0xed0bc880da3a3804"
+    },
+    {
+      "dim": 768,
+      "dtype": "float32",
+      "nbytes": 1811939328,
+      "MiB": 1728.0,
+      "reps": 3,
+      "median_ms": 78.9936576038599,
+      "min_ms": 78.88819742947817,
+      "throughput_GB_s": 22.93778238610719,
+      "hash_sample": "0x28ee0640a2fdedbe"
+    },
+    {
+      "dim": 768,
+      "dtype": "float64",
+      "nbytes": 3623878656,
+      "MiB": 3456.0,
+      "reps": 3,
+      "median_ms": 158.2034481689334,
+      "min_ms": 158.18514302372932,
+      "throughput_GB_s": 22.906445453264308,
+      "hash_sample": "0x840b3484cd07e408"
+    }
+  ]
+}

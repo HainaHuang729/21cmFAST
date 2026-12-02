@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="0" skipped="0" tests="1" time="1.500" timestamp="2026-12-02T11:10:51.537363+08:00" hostname="a2"><testcase classname="tests.test_cuda_philox_rng" name="test_p21_philox_kat_streams_carries_and_geometry" time="1.430" /></testsuite></testsuites>

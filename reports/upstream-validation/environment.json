@@ -1,0 +1,111 @@
+{
+  "generated_at": "2026-12-02T10:55:00+08:00",
+  "git": {
+    "repository": "/Users/amadeus/Documents/ChatGPT/21cmFAST",
+    "source_branch": "cuda-native-v432",
+    "validation_branch": "validation/upstream-v432",
+    "cuda_native_v432_head_sha": "4d0ac62c3b8b7ee04f84198b4e790d7f1b2afaba",
+    "cpu_baseline_sha": "e4bd43be6b87790e26f2b976b74b68c9a80e6222",
+    "upstream_gpu_build_v4_sha": "6e749b58771aff7b7d5046f1b3f1c773b1c25dd1",
+    "upstream_pr670_head_sha": "f303ad38834a30d050dfb2235dfb7f043f26ae46",
+    "working_tree_clean_at_start": true
+  },
+  "hosts": {
+    "primary_gpu_node": {
+      "ssh_alias": "phy-gpus",
+      "slurm_partition": "a",
+      "node": "a4",
+      "os": "Linux-6.8.0-149-generic-x86_64-with-glibc2.39",
+      "cpu": {
+        "model": "AMD Ryzen Threadripper PRO 5975WX 32-Cores",
+        "sockets": 1,
+        "cores_per_socket": 32,
+        "threads_per_core": 2,
+        "logical_cpus": 64
+      },
+      "ram": {
+        "total": "251Gi",
+        "available_baseline": "244Gi"
+      },
+      "gpu": {
+        "count_on_node": 2,
+        "model": "NVIDIA RTX A6000",
+        "vram_mib": 49140,
+        "driver_version": "565.57.01",
+        "compute_capability": "8.6"
+      },
+      "cuda_toolkit": {
+        "nvcc": "/usr/local/cuda-12.6/bin/nvcc",
+        "release": "12.6",
+        "version": "V12.6.85",
+        "compute_sanitizer": "/usr/local/cuda/bin/compute-sanitizer (2024.3.0.0 build 34841621)"
+      },
+      "host_compilers": {
+        "gcc": "gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "gxx": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+      },
+      "python_env": {
+        "executable": "/home/user/hnhuang/21cmCU_gpu_verify_20261202/venv/bin/python",
+        "fallback_executable_used_after_external_removal": "/home/user/hnhuang/ps_v432_perturb/venv/bin/python",
+        "python_version": "3.12.3",
+        "gsl_version": "2.7 (libgsl.so.25)",
+        "fftw_version": "3.3.10 (libfftw3f.so.3.6.10, libfftw3f_omp.so.3)",
+        "key_packages": {
+          "numpy": "2.5.5",
+          "scipy": "1.18.1",
+          "cffi": "2.1.1",
+          "pytest": "9.2.0",
+          "h5py": "3.16.0",
+          "powerbox": "1.0.0",
+          "classy": "3.3.4.0",
+          "hmf": "3.7.2",
+          "attrs": "26.1.0",
+          "astropy": "8.0.3"
+        }
+      },
+      "auxiliary_cluster_nodes_used": {
+        "a2": "2x RTX A6000 48 GiB sm_86, Threadripper PRO 5975WX 64 logical CPUs, 251 GiB RAM (used for Phase 4 fingerprint microbenchmark, post-fix 100-iter soak, PR #670 check, post-fix residency+Phase2)",
+        "a9": "5x GPU node, 512 CPUs, 751 GiB RAM (used for Phase 2 Philox validation, Phase 4 compute-sanitizer, Phase 3 128-seed statistical ensemble)"
+      }
+    },
+    "other_nodes_audited": {
+      "local_mac": {
+        "status": "CPU_ORCHESTRATOR_ONLY",
+        "notes": "macOS; build_cffi.py rejects USE_CUDA=1 on darwin"
+      },
+      "amadeus_windows": {
+        "gpu": "NVIDIA GeForce RTX 4090, 24564 MiB, driver 610.88, compute_cap 8.9",
+        "status": "NOT_USED",
+        "notes": "Windows host; native C/CUDA build targets Linux only"
+      },
+      "cuhk_chpc": {
+        "nodes": ["chpc-gpu038 (L40S x8)", "chpc-gpu040 (H200 x5)"],
+        "status": "BLOCKED",
+        "notes": "Home filesystem /users/s1155206606 returned 'Protocol not supported' on SSH check"
+      }
+    }
+  },
+  "builds": {
+    "build_cpu": {
+      "use_cuda": 0,
+      "host_flags": ["-Wall", "-DLOG_LEVEL=1", "-Ofast", "-fopenmp"],
+      "libraries": ["m", "gsl", "gslcblas", "fftw3f_omp", "fftw3f", "gomp"],
+      "ldd_cuda_libs": [],
+      "p21_cuda_is_compiled": 0
+    },
+    "build_cuda": {
+      "use_cuda": 1,
+      "host_flags": ["-Wall", "-DLOG_LEVEL=1", "-Ofast", "-fopenmp", "-DUSE_CUDA=1"],
+      "nvcc_flags": ["-ccbin", "g++", "-Xcompiler", "-fPIC", "-std=c++17", "-rdc=true", "--fmad=false", "-DLOG_LEVEL=1", "-DUSE_CUDA=1", "-O3", "-gencode", "arch=compute_86,code=sm_86", "-gencode", "arch=compute_86,code=compute_86"],
+      "libraries": ["m", "gsl", "gslcblas", "fftw3f_omp", "fftw3f", "gomp", "cudart", "cufft", "stdc++"],
+      "p21_cuda_is_compiled": 1
+    },
+    "build_cuda_fmad_true": {
+      "use_cuda": 1,
+      "host_flags": ["-Wall", "-DLOG_LEVEL=1", "-Ofast", "-fopenmp", "-DUSE_CUDA=1"],
+      "nvcc_flags": ["-ccbin", "g++", "-Xcompiler", "-fPIC", "-std=c++17", "-rdc=true", "--fmad=true", "-DLOG_LEVEL=1", "-DUSE_CUDA=1", "-O3", "-gencode", "arch=compute_86,code=sm_86", "-gencode", "arch=compute_86,code=compute_86"],
+      "libraries": ["m", "gsl", "gslcblas", "fftw3f_omp", "fftw3f", "gomp", "cudart", "cufft", "stdc++"],
+      "p21_cuda_is_compiled": 1
+    }
+  }
+}

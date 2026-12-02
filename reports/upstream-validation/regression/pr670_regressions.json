@@ -1,0 +1,571 @@
+{
+  "generated_at": "2026-12-02T03:15:03.519622+00:00",
+  "hii_dim_1_global_evolution": {
+    "E-INTEGRAL": {
+      "max_abs_mK": 0.0,
+      "gpu_kernel_runs_total": 0,
+      "note": "HII_DIM=1 falls back to CPU by design"
+    },
+    "L-INTEGRAL": {
+      "max_abs_mK": 0.0,
+      "gpu_kernel_runs_total": 0,
+      "note": "HII_DIM=1 falls back to CPU by design"
+    }
+  },
+  "cases_3d_gpu_dispatched": {
+    "48_16": {
+      "E-INTEGRAL_minmem_false": {
+        "source_model": "E-INTEGRAL",
+        "minimize_memory": false,
+        "dim": 48,
+        "hii_dim": 16,
+        "gpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 1,
+          "ic_runs": 1,
+          "perturb_runs": 24,
+          "emissivity_runs": 24,
+          "radiation_setup_runs": 23,
+          "radiation_update_runs": 875,
+          "spin_temp_runs": 24,
+          "ionization_runs": 24,
+          "brightness_runs": 24,
+          "cufft_plan_hits": 4715,
+          "cufft_plan_misses": 4,
+          "cufft_exec_r2c": 1780,
+          "cufft_exec_c2r": 2939,
+          "registry_hits": 4152,
+          "registry_misses": 7,
+          "registry_invalidations": 308
+        },
+        "cpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 0,
+          "ic_runs": 0,
+          "perturb_runs": 0,
+          "emissivity_runs": 0,
+          "radiation_setup_runs": 0,
+          "radiation_update_runs": 0,
+          "spin_temp_runs": 0,
+          "ionization_runs": 0,
+          "brightness_runs": 0,
+          "cufft_plan_hits": 0,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 0,
+          "cufft_exec_c2r": 0,
+          "registry_hits": 0,
+          "registry_misses": 0,
+          "registry_invalidations": 0
+        },
+        "lowres_density_corr": 0.9999999999999781,
+        "lowres_density_rel_rms": 2.1344085501604917e-07,
+        "global_t21_max_abs_mK": 0.0012865066528320312,
+        "global_t21_rel_rms": 1.6385850581103316e-05,
+        "global_t21_extrema": {
+          "cpu_maxima_idx": [
+            6,
+            17
+          ],
+          "gpu_maxima_idx": [
+            6,
+            17
+          ],
+          "cpu_maxima_z": [
+            21.2686271816719,
+            8.550632499200006
+          ],
+          "gpu_maxima_z": [
+            21.2686271816719,
+            8.550632499200006
+          ],
+          "cpu_minima_idx": [
+            12,
+            21
+          ],
+          "gpu_minima_idx": [
+            12,
+            21
+          ],
+          "cpu_minima_z": [
+            13.033012482273127,
+            6.020000000000001
+          ],
+          "gpu_minima_z": [
+            13.033012482273127,
+            6.020000000000001
+          ],
+          "exact_match": true
+        },
+        "global_xhi_max_abs": 2.384185791015625e-07,
+        "global_ts_max_abs_K": 0.06195068359375,
+        "voxel_brightness_temp_rel_rms": 1.8195594458316693e-05,
+        "voxel_neutral_fraction_rel_rms": 1.3942456992728597e-07,
+        "voxel_spin_temperature_rel_rms": 6.538923161248667e-05,
+        "power_spectrum_max_rel_diff": 8.570482078565058e-05,
+        "power_spectrum_median_rel_diff": 3.717646614381521e-05
+      },
+      "E-INTEGRAL_minmem_true": {
+        "source_model": "E-INTEGRAL",
+        "minimize_memory": true,
+        "dim": 48,
+        "hii_dim": 16,
+        "gpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 1,
+          "ic_runs": 1,
+          "perturb_runs": 24,
+          "emissivity_runs": 24,
+          "radiation_setup_runs": 23,
+          "radiation_update_runs": 875,
+          "spin_temp_runs": 24,
+          "ionization_runs": 24,
+          "brightness_runs": 24,
+          "cufft_plan_hits": 4719,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 1780,
+          "cufft_exec_c2r": 2939,
+          "registry_hits": 4152,
+          "registry_misses": 7,
+          "registry_invalidations": 308
+        },
+        "cpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 0,
+          "ic_runs": 0,
+          "perturb_runs": 0,
+          "emissivity_runs": 0,
+          "radiation_setup_runs": 0,
+          "radiation_update_runs": 0,
+          "spin_temp_runs": 0,
+          "ionization_runs": 0,
+          "brightness_runs": 0,
+          "cufft_plan_hits": 0,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 0,
+          "cufft_exec_c2r": 0,
+          "registry_hits": 0,
+          "registry_misses": 0,
+          "registry_invalidations": 0
+        },
+        "lowres_density_corr": 0.9999999999999781,
+        "lowres_density_rel_rms": 2.1344085501604917e-07,
+        "global_t21_max_abs_mK": 0.0012865066528320312,
+        "global_t21_rel_rms": 1.6385850581103316e-05,
+        "global_t21_extrema": {
+          "cpu_maxima_idx": [
+            6,
+            17
+          ],
+          "gpu_maxima_idx": [
+            6,
+            17
+          ],
+          "cpu_maxima_z": [
+            21.2686271816719,
+            8.550632499200006
+          ],
+          "gpu_maxima_z": [
+            21.2686271816719,
+            8.550632499200006
+          ],
+          "cpu_minima_idx": [
+            12,
+            21
+          ],
+          "gpu_minima_idx": [
+            12,
+            21
+          ],
+          "cpu_minima_z": [
+            13.033012482273127,
+            6.020000000000001
+          ],
+          "gpu_minima_z": [
+            13.033012482273127,
+            6.020000000000001
+          ],
+          "exact_match": true
+        },
+        "global_xhi_max_abs": 2.384185791015625e-07,
+        "global_ts_max_abs_K": 0.06195068359375,
+        "voxel_brightness_temp_rel_rms": 1.8195594458316693e-05,
+        "voxel_neutral_fraction_rel_rms": 1.3942456992728597e-07,
+        "voxel_spin_temperature_rel_rms": 6.538923161248667e-05,
+        "power_spectrum_max_rel_diff": 8.570482078565058e-05,
+        "power_spectrum_median_rel_diff": 3.717646614381521e-05
+      },
+      "E-INTEGRAL_minimize_memory_delta": {
+        "gpu_minmem_on_vs_off_global_t21_max_abs_mK": 0.0,
+        "cpu_minmem_on_vs_off_global_t21_max_abs_mK": 0.0,
+        "gpu_minmem_on_vs_off_voxel_t21_rel_rms": 0.0
+      },
+      "CONST-ION-EFF_minmem_false": {
+        "source_model": "CONST-ION-EFF",
+        "minimize_memory": false,
+        "dim": 48,
+        "hii_dim": 16,
+        "gpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 1,
+          "ic_runs": 1,
+          "perturb_runs": 24,
+          "emissivity_runs": 24,
+          "radiation_setup_runs": 23,
+          "radiation_update_runs": 875,
+          "spin_temp_runs": 24,
+          "ionization_runs": 24,
+          "brightness_runs": 24,
+          "cufft_plan_hits": 4719,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 1780,
+          "cufft_exec_c2r": 2939,
+          "registry_hits": 4152,
+          "registry_misses": 7,
+          "registry_invalidations": 308
+        },
+        "cpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 0,
+          "ic_runs": 0,
+          "perturb_runs": 0,
+          "emissivity_runs": 0,
+          "radiation_setup_runs": 0,
+          "radiation_update_runs": 0,
+          "spin_temp_runs": 0,
+          "ionization_runs": 0,
+          "brightness_runs": 0,
+          "cufft_plan_hits": 0,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 0,
+          "cufft_exec_c2r": 0,
+          "registry_hits": 0,
+          "registry_misses": 0,
+          "registry_invalidations": 0
+        },
+        "lowres_density_corr": 0.9999999999999781,
+        "lowres_density_rel_rms": 2.1344085501604917e-07,
+        "global_t21_max_abs_mK": 0.0018301010131835938,
+        "global_t21_rel_rms": 1.6734355278661385e-05,
+        "global_t21_extrema": {
+          "cpu_maxima_idx": [
+            5,
+            14
+          ],
+          "gpu_maxima_idx": [
+            5,
+            14
+          ],
+          "cpu_maxima_z": [
+            23.050117356205647,
+            11.031046366832246
+          ],
+          "gpu_maxima_z": [
+            23.050117356205647,
+            11.031046366832246
+          ],
+          "cpu_minima_idx": [
+            9,
+            19
+          ],
+          "gpu_minima_idx": [
+            9,
+            19
+          ],
+          "cpu_minima_z": [
+            16.677554220069258,
+            7.1881280000000025
+          ],
+          "gpu_minima_z": [
+            16.677554220069258,
+            7.1881280000000025
+          ],
+          "exact_match": true
+        },
+        "global_xhi_max_abs": 3.427267074584961e-07,
+        "global_ts_max_abs_K": 0.0853271484375,
+        "voxel_brightness_temp_rel_rms": 2.3153903544130554e-05,
+        "voxel_neutral_fraction_rel_rms": 1.9590562104639576e-07,
+        "voxel_spin_temperature_rel_rms": 3.1539809209857214e-05,
+        "power_spectrum_max_rel_diff": 0.00013047764372200985,
+        "power_spectrum_median_rel_diff": 7.472810991137585e-05
+      }
+    },
+    "96_32": {
+      "E-INTEGRAL_minmem_false": {
+        "source_model": "E-INTEGRAL",
+        "minimize_memory": false,
+        "dim": 96,
+        "hii_dim": 32,
+        "gpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 1,
+          "ic_runs": 1,
+          "perturb_runs": 24,
+          "emissivity_runs": 24,
+          "radiation_setup_runs": 23,
+          "radiation_update_runs": 881,
+          "spin_temp_runs": 24,
+          "ionization_runs": 24,
+          "brightness_runs": 24,
+          "cufft_plan_hits": 5096,
+          "cufft_plan_misses": 4,
+          "cufft_exec_r2c": 1792,
+          "cufft_exec_c2r": 3308,
+          "registry_hits": 4176,
+          "registry_misses": 7,
+          "registry_invalidations": 308
+        },
+        "cpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 0,
+          "ic_runs": 0,
+          "perturb_runs": 0,
+          "emissivity_runs": 0,
+          "radiation_setup_runs": 0,
+          "radiation_update_runs": 0,
+          "spin_temp_runs": 0,
+          "ionization_runs": 0,
+          "brightness_runs": 0,
+          "cufft_plan_hits": 0,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 0,
+          "cufft_exec_c2r": 0,
+          "registry_hits": 0,
+          "registry_misses": 0,
+          "registry_invalidations": 0
+        },
+        "lowres_density_corr": 0.9999999999999761,
+        "lowres_density_rel_rms": 2.1986756791814002e-07,
+        "global_t21_max_abs_mK": 0.0015459060668945312,
+        "global_t21_rel_rms": 1.5098872007872257e-05,
+        "global_t21_extrema": {
+          "cpu_maxima_idx": [
+            6,
+            17
+          ],
+          "gpu_maxima_idx": [
+            6,
+            17
+          ],
+          "cpu_maxima_z": [
+            21.2686271816719,
+            8.550632499200006
+          ],
+          "gpu_maxima_z": [
+            21.2686271816719,
+            8.550632499200006
+          ],
+          "cpu_minima_idx": [
+            12,
+            21
+          ],
+          "gpu_minima_idx": [
+            12,
+            21
+          ],
+          "cpu_minima_z": [
+            13.033012482273127,
+            6.020000000000001
+          ],
+          "gpu_minima_z": [
+            13.033012482273127,
+            6.020000000000001
+          ],
+          "exact_match": true
+        },
+        "global_xhi_max_abs": 3.5762786865234375e-07,
+        "global_ts_max_abs_K": 0.0662841796875,
+        "voxel_brightness_temp_rel_rms": 1.6797902589647823e-05,
+        "voxel_neutral_fraction_rel_rms": 1.8489292433692083e-07,
+        "voxel_spin_temperature_rel_rms": 6.62471799351675e-05,
+        "power_spectrum_max_rel_diff": 9.884732990963585e-05,
+        "power_spectrum_median_rel_diff": 2.5497763130832937e-05
+      },
+      "E-INTEGRAL_minmem_true": {
+        "source_model": "E-INTEGRAL",
+        "minimize_memory": true,
+        "dim": 96,
+        "hii_dim": 32,
+        "gpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 1,
+          "ic_runs": 1,
+          "perturb_runs": 24,
+          "emissivity_runs": 24,
+          "radiation_setup_runs": 23,
+          "radiation_update_runs": 881,
+          "spin_temp_runs": 24,
+          "ionization_runs": 24,
+          "brightness_runs": 24,
+          "cufft_plan_hits": 5100,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 1792,
+          "cufft_exec_c2r": 3308,
+          "registry_hits": 4176,
+          "registry_misses": 7,
+          "registry_invalidations": 308
+        },
+        "cpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 0,
+          "ic_runs": 0,
+          "perturb_runs": 0,
+          "emissivity_runs": 0,
+          "radiation_setup_runs": 0,
+          "radiation_update_runs": 0,
+          "spin_temp_runs": 0,
+          "ionization_runs": 0,
+          "brightness_runs": 0,
+          "cufft_plan_hits": 0,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 0,
+          "cufft_exec_c2r": 0,
+          "registry_hits": 0,
+          "registry_misses": 0,
+          "registry_invalidations": 0
+        },
+        "lowres_density_corr": 0.9999999999999761,
+        "lowres_density_rel_rms": 2.1986756791814002e-07,
+        "global_t21_max_abs_mK": 0.0015459060668945312,
+        "global_t21_rel_rms": 1.5098872007872257e-05,
+        "global_t21_extrema": {
+          "cpu_maxima_idx": [
+            6,
+            17
+          ],
+          "gpu_maxima_idx": [
+            6,
+            17
+          ],
+          "cpu_maxima_z": [
+            21.2686271816719,
+            8.550632499200006
+          ],
+          "gpu_maxima_z": [
+            21.2686271816719,
+            8.550632499200006
+          ],
+          "cpu_minima_idx": [
+            12,
+            21
+          ],
+          "gpu_minima_idx": [
+            12,
+            21
+          ],
+          "cpu_minima_z": [
+            13.033012482273127,
+            6.020000000000001
+          ],
+          "gpu_minima_z": [
+            13.033012482273127,
+            6.020000000000001
+          ],
+          "exact_match": true
+        },
+        "global_xhi_max_abs": 3.5762786865234375e-07,
+        "global_ts_max_abs_K": 0.0662841796875,
+        "voxel_brightness_temp_rel_rms": 1.6797902589647823e-05,
+        "voxel_neutral_fraction_rel_rms": 1.8489292433692083e-07,
+        "voxel_spin_temperature_rel_rms": 6.62471799351675e-05,
+        "power_spectrum_max_rel_diff": 9.884732990963585e-05,
+        "power_spectrum_median_rel_diff": 2.5497763130832937e-05
+      },
+      "E-INTEGRAL_minimize_memory_delta": {
+        "gpu_minmem_on_vs_off_global_t21_max_abs_mK": 0.0,
+        "cpu_minmem_on_vs_off_global_t21_max_abs_mK": 0.0,
+        "gpu_minmem_on_vs_off_voxel_t21_rel_rms": 0.0
+      },
+      "CONST-ION-EFF_minmem_false": {
+        "source_model": "CONST-ION-EFF",
+        "minimize_memory": false,
+        "dim": 96,
+        "hii_dim": 32,
+        "gpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 1,
+          "ic_runs": 1,
+          "perturb_runs": 24,
+          "emissivity_runs": 24,
+          "radiation_setup_runs": 23,
+          "radiation_update_runs": 881,
+          "spin_temp_runs": 24,
+          "ionization_runs": 24,
+          "brightness_runs": 24,
+          "cufft_plan_hits": 5100,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 1792,
+          "cufft_exec_c2r": 3308,
+          "registry_hits": 4176,
+          "registry_misses": 7,
+          "registry_invalidations": 308
+        },
+        "cpu_cuda_stats": {
+          "compiled": 1,
+          "enabled": 0,
+          "ic_runs": 0,
+          "perturb_runs": 0,
+          "emissivity_runs": 0,
+          "radiation_setup_runs": 0,
+          "radiation_update_runs": 0,
+          "spin_temp_runs": 0,
+          "ionization_runs": 0,
+          "brightness_runs": 0,
+          "cufft_plan_hits": 0,
+          "cufft_plan_misses": 0,
+          "cufft_exec_r2c": 0,
+          "cufft_exec_c2r": 0,
+          "registry_hits": 0,
+          "registry_misses": 0,
+          "registry_invalidations": 0
+        },
+        "lowres_density_corr": 0.9999999999999761,
+        "lowres_density_rel_rms": 2.1986756791814002e-07,
+        "global_t21_max_abs_mK": 0.0025370121002197266,
+        "global_t21_rel_rms": 2.1390888611485955e-05,
+        "global_t21_extrema": {
+          "cpu_maxima_idx": [
+            5,
+            14
+          ],
+          "gpu_maxima_idx": [
+            5,
+            14
+          ],
+          "cpu_maxima_z": [
+            23.050117356205647,
+            11.031046366832246
+          ],
+          "gpu_maxima_z": [
+            23.050117356205647,
+            11.031046366832246
+          ],
+          "cpu_minima_idx": [
+            9,
+            19
+          ],
+          "gpu_minima_idx": [
+            9,
+            19
+          ],
+          "cpu_minima_z": [
+            16.677554220069258,
+            7.1881280000000025
+          ],
+          "gpu_minima_z": [
+            16.677554220069258,
+            7.1881280000000025
+          ],
+          "exact_match": true
+        },
+        "global_xhi_max_abs": 4.172325134277344e-07,
+        "global_ts_max_abs_K": 0.0927734375,
+        "voxel_brightness_temp_rel_rms": 2.5519941944542023e-05,
+        "voxel_neutral_fraction_rel_rms": 2.482603414949122e-07,
+        "voxel_spin_temperature_rel_rms": 3.326189042881311e-05,
+        "power_spectrum_max_rel_diff": 0.00010774783903233819,
+        "power_spectrum_median_rel_diff": 2.5837097853863593e-05
+      }
+    }
+  }
+}
