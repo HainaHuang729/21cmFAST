@@ -1,5 +1,6 @@
 #include <mutex>
 #include <string.h>
+#include <unistd.h>
 
 #include "cuda_common.cuh"
 
@@ -10,10 +11,23 @@ P21CudaStats g_stats = {};
 int g_enabled = 0;
 int g_fast_halo_sampler = 0;
 bool g_initialized = false;
+bool g_fork_disabled = false;
+pid_t g_init_pid = -1;
 cudaStream_t g_stream = nullptr;
 int g_device_id = -1;
 int g_sm_count = 0;
 size_t g_total_mem_bytes = 0;
+
+bool is_forked_child_locked(void) {
+    if (g_fork_disabled) {
+        return true;
+    }
+    if (g_initialized && g_init_pid != getpid()) {
+        g_fork_disabled = true;
+        return true;
+    }
+    return false;
+}
 
 }  // namespace
 
@@ -31,6 +45,16 @@ cudaStream_t p21_cuda_stream(void) { return g_stream; }
 
 bool p21_cuda_ensure_init(void) {
     std::lock_guard<std::mutex> lock(g_runtime_mu);
+    pid_t pid = getpid();
+    if (is_forked_child_locked()) {
+        /* Forked child after parent CUDA initialization: driver handles are invalid
+         * in the child, so disable CUDA runtime usage safely and fall back to CPU. */
+        g_initialized = false;
+        g_stream = nullptr;
+        g_device_id = -1;
+        g_sm_count = 0;
+        return false;
+    }
     if (g_initialized) {
         return true;
     }
@@ -73,6 +97,7 @@ bool p21_cuda_ensure_init(void) {
     g_total_mem_bytes = total_bytes;
     g_stream = stream;
     g_initialized = true;
+    g_init_pid = pid;
     return true;
 }
 
@@ -81,6 +106,12 @@ extern "C" {
 int p21_cuda_is_compiled(void) { return 1; }
 
 int p21_cuda_is_available(void) {
+    {
+        std::lock_guard<std::mutex> lock(g_runtime_mu);
+        if (is_forked_child_locked()) {
+            return 0;
+        }
+    }
     int count = 0;
     cudaError_t err = cudaGetDeviceCount(&count);
     if (err != cudaSuccess) {
@@ -119,7 +150,7 @@ void p21_cuda_get_stats(P21CudaStats *out) {
     out->device_id = g_device_id;
     out->sm_count = g_sm_count;
     out->total_mem_bytes = (unsigned long long int)g_total_mem_bytes;
-    if (g_initialized) {
+    if (g_initialized && !is_forked_child_locked()) {
         size_t free_bytes = 0;
         size_t total_bytes = 0;
         if (cudaMemGetInfo(&free_bytes, &total_bytes) == cudaSuccess) {
@@ -132,6 +163,16 @@ void p21_cuda_get_stats(P21CudaStats *out) {
 }
 
 void p21_cuda_cleanup(void) {
+    {
+        std::lock_guard<std::mutex> lock(g_runtime_mu);
+        if (is_forked_child_locked()) {
+            g_initialized = false;
+            g_stream = nullptr;
+            g_device_id = -1;
+            g_sm_count = 0;
+            return;
+        }
+    }
     p21_cuda_registry_clear();
     p21_cuda_spin_temp_cleanup();
     p21_cuda_ionization_cleanup();

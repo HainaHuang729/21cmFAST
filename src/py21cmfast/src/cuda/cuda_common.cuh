@@ -118,6 +118,7 @@ P21CudaStats *p21_cuda_stats_mut(void);
 void p21_cuda_stats_add_d2h(size_t nbytes);
 
 /* Memory pool & DeviceFieldRegistry (cuda_mempool.cu) */
+uint64_t p21_hash_host_bytes(const void *ptr, size_t nbytes);
 void p21_cuda_pool_init(int device_id);
 void *p21_cuda_pool_alloc(size_t nbytes, cudaStream_t stream);
 void p21_cuda_pool_free(void *ptr, cudaStream_t stream);
