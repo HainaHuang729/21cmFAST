@@ -81,6 +81,19 @@ endif
 
 message('Optimization level: ' + py21c_opt_level)
 
+# Optional CUDA backend: enabled via -Duse_cuda=true or USE_CUDA=1/true/yes/on
+env_use_cuda = run_command('printenv', 'USE_CUDA', check: false).stdout().strip().to_lower()
+py21c_use_cuda = get_option('use_cuda') or (env_use_cuda in ['1', 'true', 'yes', 'on'])
+if py21c_use_cuda
+  if host_machine.system() == 'darwin'
+    error('USE_CUDA / -Duse_cuda=true is not supported on macOS; build with USE_CUDA=0.')
+  endif
+  add_languages('cuda', native: false, required: true)
+  message('CUDA GPU backend enabled')
+else
+  message('CUDA GPU backend disabled (building CPU-only extension)')
+endif
+
 py = import('python').find_installation(pure: false)
 
 subdir('src')

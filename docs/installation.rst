@@ -221,6 +221,17 @@ default is 4 (or DEBUG). Using very high levels (eg. ULTRA_DEBUG) can print out
 in some specific cases.
 
 
+Native CUDA GPU Backend
+~~~~~~~~~~~~~~~~~~~~~~~
+On Linux systems with an NVIDIA CUDA Toolkit (>= 11.2), you can optionally compile the
+native C/CUDA + cuFFT backend by setting ``USE_CUDA=1`` during build or installation
+(``USE_CUDA=1 pip install --no-build-isolation -e .``, or passing
+``-Csetup-args=-Duse_cuda=true``). When ``USE_CUDA`` is unset or ``0``, no CUDA headers
+or libraries are linked. Optional build variables/options include ``CUDA_ARCHS``
+(``-Dgpu_archs=...``), ``CUDA_HOME`` / ``CUDA_PATH``, ``CUDAHOSTCXX``, and
+``-Dgpu_fmad=true|false``. See :doc:`cuda` for full details.
+
+
 Installation Instructions
 -------------------------
 

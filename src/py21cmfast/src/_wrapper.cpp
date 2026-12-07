@@ -1,10 +1,13 @@
 #include <nanobind/nanobind.h>
 #include <nanobind/ndarray.h>
 #include <nanobind/stl/string.h>
+#include <nanobind/stl/vector.h>
 
+#include <cstdint>
 #include <cstring>
 #include <stdexcept>
 #include <string>
+#include <vector>
 
 namespace nb = nanobind;
 
@@ -837,6 +840,79 @@ NB_MODULE(c_21cmfast, m) {
     // read and mutate the C global faithfully.
     m.def("get_photon_cons_allocated", []() { return photon_cons_allocated; });
     m.def("set_photon_cons_allocated", [](bool value) { photon_cons_allocated = value; });
+
+    // Native C/CUDA + cuFFT backend controls, diagnostics, and batched shell entrypoint
+    nb::class_<P21CudaStats>(m, "P21CudaStats")
+        .def(nb::init<>())
+        .def_ro("compiled", &P21CudaStats::compiled)
+        .def_ro("enabled", &P21CudaStats::enabled)
+        .def_ro("device_id", &P21CudaStats::device_id)
+        .def_ro("sm_count", &P21CudaStats::sm_count)
+        .def_ro("free_mem_bytes", &P21CudaStats::free_mem_bytes)
+        .def_ro("total_mem_bytes", &P21CudaStats::total_mem_bytes)
+        .def_ro("mempool_alloc_calls", &P21CudaStats::mempool_alloc_calls)
+        .def_ro("mempool_free_calls", &P21CudaStats::mempool_free_calls)
+        .def_ro("mempool_bytes_allocated", &P21CudaStats::mempool_bytes_allocated)
+        .def_ro("cufft_plan_hits", &P21CudaStats::cufft_plan_hits)
+        .def_ro("cufft_plan_misses", &P21CudaStats::cufft_plan_misses)
+        .def_ro("cufft_plan_evictions", &P21CudaStats::cufft_plan_evictions)
+        .def_ro("cufft_exec_r2c", &P21CudaStats::cufft_exec_r2c)
+        .def_ro("cufft_exec_c2r", &P21CudaStats::cufft_exec_c2r)
+        .def_ro("cufft_exec_c2c", &P21CudaStats::cufft_exec_c2c)
+        .def_ro("registry_hits", &P21CudaStats::registry_hits)
+        .def_ro("registry_misses", &P21CudaStats::registry_misses)
+        .def_ro("registry_invalidations", &P21CudaStats::registry_invalidations)
+        .def_ro("registry_h2d_bytes", &P21CudaStats::registry_h2d_bytes)
+        .def_ro("registry_d2h_bytes", &P21CudaStats::registry_d2h_bytes)
+        .def_ro("ic_runs", &P21CudaStats::ic_runs)
+        .def_ro("perturb_runs", &P21CudaStats::perturb_runs)
+        .def_ro("emissivity_runs", &P21CudaStats::emissivity_runs)
+        .def_ro("radiation_setup_runs", &P21CudaStats::radiation_setup_runs)
+        .def_ro("radiation_update_runs", &P21CudaStats::radiation_update_runs)
+        .def_ro("spin_temp_runs", &P21CudaStats::spin_temp_runs)
+        .def_ro("ionization_runs", &P21CudaStats::ionization_runs)
+        .def_ro("brightness_runs", &P21CudaStats::brightness_runs)
+        .def_ro("halo_dexm_runs", &P21CudaStats::halo_dexm_runs)
+        .def_ro("halo_sampler_runs", &P21CudaStats::halo_sampler_runs)
+        .def_ro("halo_perturb_runs", &P21CudaStats::halo_perturb_runs)
+        .def_ro("dndm_table_runs", &P21CudaStats::dndm_table_runs);
+
+    m.def("p21_cuda_is_compiled", &p21_cuda_is_compiled);
+    m.def("p21_cuda_is_available", &p21_cuda_is_available);
+    m.def("p21_cuda_set_enabled", &p21_cuda_set_enabled);
+    m.def("p21_cuda_get_enabled", &p21_cuda_get_enabled);
+    m.def("p21_cuda_set_fast_halo_sampler", &p21_cuda_set_fast_halo_sampler);
+    m.def("p21_cuda_get_fast_halo_sampler", &p21_cuda_get_fast_halo_sampler);
+    m.def("p21_cuda_reset_stats", &p21_cuda_reset_stats);
+    m.def("p21_cuda_get_stats", []() {
+        P21CudaStats out{};
+        p21_cuda_get_stats(&out);
+        return out;
+    });
+    m.def("p21_cuda_cleanup", &p21_cuda_cleanup, release_gil);
+    m.def("p21_cuda_invalidate_host_ptr",
+          [](std::uintptr_t ptr) {
+              p21_cuda_invalidate_host_ptr(reinterpret_cast<const void*>(ptr));
+          });
+    m.def("p21_cuda_registry_clear", &p21_cuda_registry_clear, release_gil);
+    m.def(
+        "p21_cuda_compute_radiation_shells",
+        [](float redshift, const std::vector<int>& r_ct, double R_star,
+           const std::vector<double>& interp_params, std::vector<EmissivityFields*> ef_desc,
+           std::vector<EmissivityFields*> ef_prog, RadiationFieldsSetup* rad_setup,
+           PerturbedField* perturbed_field, TsBox* previous_spin_temp,
+           RadiationFields* radiation_fields) {
+            if (r_ct.size() != interp_params.size() || r_ct.size() != ef_desc.size() ||
+                r_ct.size() != ef_prog.size()) {
+                throw std::invalid_argument(
+                    "p21_cuda_compute_radiation_shells: shell array lengths must match");
+            }
+            return p21_cuda_compute_radiation_shells(
+                redshift, static_cast<int>(r_ct.size()), r_ct.data(), R_star, interp_params.data(),
+                ef_desc.data(), ef_prog.data(), rad_setup, perturbed_field, previous_spin_temp,
+                radiation_fields);
+        },
+        release_gil);
 
     // Under CFFI the C functions were reached as py21cmfast.c_21cmfast.lib, and code outside
     // this package imports them that way: `from py21cmfast.c_21cmfast import lib`. The module

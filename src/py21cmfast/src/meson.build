@@ -34,6 +34,10 @@ c_source_files = files([
   'map_mass.c',
 ])
 
+if not py21c_use_cuda
+  c_source_files += files(['cuda_stubs.c'])
+endif
+
 cpp_source_files = files(['_wrapper.cpp'])
 
 # Define the 21cmFast dependencies
@@ -314,11 +318,108 @@ add_project_arguments('-DLOG_LEVEL=' + log_level.to_string(), language: 'c')
 # on. Keep this one, because it changes what the optimiser may assume.
 opt_args += cc.get_supported_arguments('-fno-strict-overflow')
 
+extra_link_libs = []
+if py21c_use_cuda
+  opt_args += ['-DUSE_CUDA=1']
+  cuda_dep = dependency('cuda', version: '>=11.2', modules: ['cudart', 'cufft'], required: true)
+  deps += [cuda_dep]
+
+  nvcc = meson.get_compiler('cuda')
+  raw_archs = get_option('gpu_archs').strip()
+  if raw_archs == ''
+    raw_archs = run_command('printenv', 'CUDA_ARCHS', check: false).stdout().strip()
+  endif
+  cuda_archs = []
+  if raw_archs != ''
+    normalized_archs = raw_archs.replace(',', ' ').replace(';', ' ')
+    foreach tok : normalized_archs.split()
+      cleaned = tok.strip()
+      if cleaned.startswith('sm_')
+        cleaned = cleaned.substring(3)
+      elif cleaned.startswith('compute_')
+        cleaned = cleaned.substring(8)
+      endif
+      if cleaned != '' and cleaned not in cuda_archs
+        cuda_archs += cleaned
+      endif
+    endforeach
+  endif
+  if cuda_archs.length() == 0
+    nvcc_ver = nvcc.version()
+    if nvcc_ver.version_compare('>=13.0')
+      cuda_archs = ['75', '80', '86', '89', '90']
+    elif nvcc_ver.version_compare('>=12.0')
+      cuda_archs = ['70', '75', '80', '86', '89', '90']
+    elif nvcc_ver.version_compare('>=11.8')
+      cuda_archs = ['70', '75', '80', '86', '89']
+    else
+      cuda_archs = ['70', '75', '80', '86']
+    endif
+  endif
+
+  cuda_args = [
+    '-std=c++17',
+    '--fmad=' + (get_option('gpu_fmad') ? 'true' : 'false'),
+    '-DUSE_CUDA=1',
+    '-DLOG_LEVEL=' + log_level.to_string(),
+  ]
+  env_cuda_host_cxx = run_command('printenv', 'CUDAHOSTCXX', check: false).stdout().strip()
+  if env_cuda_host_cxx != ''
+    cuda_args += ['-ccbin', env_cuda_host_cxx]
+  endif
+  if py21c_opt_level == 'debug'
+    cuda_args += ['-g', '-G', '-O0']
+  else
+    cuda_args += ['-O3']
+  endif
+  foreach arch : cuda_archs
+    cuda_args += ['-gencode', 'arch=compute_' + arch + ',code=sm_' + arch]
+  endforeach
+  cuda_args += ['-gencode', 'arch=compute_' + cuda_archs[-1] + ',code=compute_' + cuda_archs[-1]]
+
+  cuda_source_files = files([
+    'cuda/cuda_brightness.cu',
+    'cuda/cuda_cufft.cu',
+    'cuda/cuda_dexm.cu',
+    'cuda/cuda_halos.cu',
+    'cuda/cuda_ic.cu',
+    'cuda/cuda_ionization.cu',
+    'cuda/cuda_mempool.cu',
+    'cuda/cuda_perturb.cu',
+    'cuda/cuda_radiation.cu',
+    'cuda/cuda_rng.cu',
+    'cuda/cuda_runtime.cu',
+    'cuda/cuda_sampler.cu',
+    'cuda/cuda_sources.cu',
+    'cuda/cuda_spin_temp.cu',
+  ])
+
+  cuda_inc_deps = [
+    cuda_dep.partial_dependency(includes: true, compile_args: true),
+    gsl.partial_dependency(includes: true),
+    fftw.partial_dependency(includes: true),
+  ]
+  if env_fftw_inc != ''
+    cuda_inc_deps += declare_dependency(include_directories: include_directories(env_fftw_inc, is_system: true))
+  endif
+
+  p21_cuda_lib = static_library(
+    'p21_cuda',
+    cuda_source_files,
+    pic: true,
+    include_directories: [include_directories('.'), include_directories('cuda')],
+    dependencies: cuda_inc_deps,
+    cuda_args: cuda_args,
+  )
+  extra_link_libs += [p21_cuda_lib]
+endif
+
 # Define the Python extension module
 py.extension_module(
   'c_21cmfast',
   all_source_files,
   dependencies: deps,
+  link_with: extra_link_libs,
   c_args: opt_args,
   cpp_args: opt_args,
   link_args: opt_link_args,

@@ -1,2 +1,7 @@
 # Define the log level option
 option('log_level', type: 'string', value: 'ERROR', description: 'Set the log level (e.g., NO_LOG, ERROR, WARNING, INFO, DEBUG, SUPER_DEBUG, ULTRA_DEBUG)')
+
+# Optional native C/CUDA + cuFFT GPU backend
+option('use_cuda', type: 'boolean', value: false, description: 'Build the native C/CUDA + cuFFT GPU backend')
+option('gpu_archs', type: 'string', value: '', description: 'Comma- or space-separated SM architectures passed to nvcc (e.g. "80,86")')
+option('gpu_fmad', type: 'boolean', value: false, description: 'Allow nvcc fused multiply-add (--fmad=true); default false preserves CPU numerical parity')
